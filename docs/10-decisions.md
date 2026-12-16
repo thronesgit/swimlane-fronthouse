@@ -19,7 +19,14 @@
 | Shares in percent of hours | Owner | Estimated hours make a share something that people can check |
 | A share is a soft limit | Default | A hard limit keeps people idle |
 | 38.5 h per person | Owner | Normal week |
-| 80% target utilization | Owner's example, used as the default | The company and each pod can change it |
+| 80% target utilization | Owner's example, used as the default | It can change for the company, a department or a pod |
+| One of three levels sets the pod hours: company, department or pod | Owner | Companies have different policies |
+| Only one level is active at a time | Default | It is always clear where a number comes from. Before version 9, a pod could replace a company value |
+| A policy change needs a Save, and warns about the loss | Owner, reviewed | It changes the hours of many pods at one time |
+| A coarser policy deletes the finer values | Owner, reviewed | Hidden values can return later and change the hours with no warning |
+| Personal hours are separate from the policy | Default, from the review | A contractor works 20 h with each policy. Hours are a fact about a person, and a target is a policy |
+| The hours of a person in two pods count in full in each pod, with a note | Default | An even split is a guess. It is an open question |
+| Shared pods have their own line when departments set the hours | Default | A shared pod is one real pod, so it cannot have the hours of two departments |
 | Each pod has its own queue, and overload is permitted | Owner | Managers want to preload pods |
 | No warnings for overload | Default | Overload is normal, so the bar shows it and nothing stops it |
 | The clock shows total hours, not working hours | Owner | Working days are different in an international team |

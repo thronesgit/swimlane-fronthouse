@@ -7,7 +7,7 @@
 | [02 Product model](02-product-model.md) | Groups, stages, cards, lines, and the rules |
 | [03 Features](03-features.md) | Each screen and what it does |
 | [04 Work types](04-work-types.md) | Projects, tasks, steps, workback schedules, and the sample catalog |
-| [05 Pods and capacity](05-pods-and-capacity.md) | Hours, utilization, pod queues, shared pods |
+| [05 Pods and capacity](05-pods-and-capacity.md) | Hours, the policy, personal hours, pod queues, shared pods |
 | [06 Controls](06-controls.md) | Mouse, keyboard, trackpad and touch |
 | [07 Data model](07-data-model.md) | The saved state and its migrations |
 | [08 Architecture](08-architecture.md) | A map of the code |
@@ -20,8 +20,9 @@
 | [15 Testing](15-testing.md) | What the tests cover |
 | [16 Refactor plan](16-refactor-plan.md) | From one file to an app with a server |
 | [17 Known limits](17-known-limits.md) | What does not work, or works only in part |
-| [18 Changelog](18-changelog.md) | The eight versions |
-| [19 Design reviews](19-design-reviews.md) | Three independent reviews and their results |
+| [18 Changelog](18-changelog.md) | All versions |
+| [19 Design reviews](19-design-reviews.md) | Four independent reviews and their results |
 | [20 Glossary](20-glossary.md) | Words that have a special meaning here |
+| [21 Handoff](21-handoff.md) | Everything that a new Claude Code session must know |
 
 Data: [sample-state.json](data/sample-state.json) is a full saved board. [work-types.json](data/work-types.json) is the sample catalog.

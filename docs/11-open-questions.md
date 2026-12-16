@@ -20,9 +20,10 @@ Each question has a recommendation, not a decision.
 
 9. **Is one week the correct window for load?** A 50-hour project shows as overload on a 37-hour budget, although the pod can do it in two weeks.
 10. **How do holidays and days off change the hours?** They are not in the model.
-11. **Who corrects the estimates?** Actual hours would come from the delivery tool, and could improve the catalog.
+11. **How do the hours of a person in two pods divide?** Today, they count in full in each pod, so the total is too high. Options: an even split, or typed hours for each pod. *Recommendation:* typed hours for each pod, because an even split is a guess.
+12. **Who corrects the estimates?** Actual hours would come from the delivery tool, and could improve the catalog.
 
 ## Business
 
-12. **Which delivery tool comes first?**
-13. **Who is the first real user, and what does success look like for them?**
+13. **Which delivery tool comes first?**
+14. **Who is the first real user, and what does success look like for them?**

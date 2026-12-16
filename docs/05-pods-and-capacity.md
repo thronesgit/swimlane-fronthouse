@@ -3,13 +3,44 @@
 ## Available hours
 
 ```
-available hours each week = people × hours per person × target utilization
-example: 2 × 38.5 × 80% = 61.6 h
+available hours each week = hours of all people in the pod × target utilization
+example: (38.5 h + 38.5 h) × 80% = 61.6 h
+with a contractor: (38.5 h + 20 h) × 80% = 46.8 h
 ```
 
-- Company values are in Configuration > Pod hours. The defaults are 38.5 h and 80%.
-- A pod can replace the weekly hours, the target, or both. An empty field uses the company value.
-- A pod with no people has no hours, and the card says so.
+A person works the **default hours**, or their **personal hours** if they have them. A pod with no people has no hours, and the card says so.
+
+### The policy
+
+![Pod hours in Configuration](images/pod-hours.png)
+
+Configuration > Pod hours has a list, "Set the default hours and target for". One option is active for the full board.
+
+| Option | Who has the two values (default hours, target) |
+|---|---|
+| **Whole company** (default: 38.5 h and 80%) | The company. All pods use the same values |
+| **Each department** | Each department, for the pods that it owns. Shared pods have one line of their own, because they work for more than one department |
+| **Each pod** | Each pod. The values are also in the menu of the pod |
+
+The table shows the company, its departments and their pods. The input fields are in the rows of the active level.
+
+### Save and warnings
+
+- Nothing changes on the board before **Save changes**. The table shows the old and the new available hours. One Save is one undo step.
+- The draft stays when a person opens a different tab or view. The browser warns before a reload.
+- **To a finer policy** (company to department to pod): each row starts with the values that it uses now. No hours change.
+- **To a coarser policy:** the finer values are deleted. Before the Save, a warning says how many pods, or which departments, lose their values. If all values are the same, the note says that nothing is lost.
+- A coarser level takes a value only if all its pods with people agree on it. If they do not agree, it takes the company value. There is no average, because nobody chose that number.
+- After a reload, undo cannot bring deleted values back.
+
+### Personal hours
+
+- The **People** table lists each person in a pod. Type hours only for a person who does not work the default hours, for example a contractor.
+- Personal hours belong to the person. They work with all three policies, and they stay when the policy changes.
+- The target also applies to personal hours: 20 h at 80% gives 16 h.
+- The name is the identity. Capital letters do not matter. The same name in two pods is one person.
+- A person who leaves all pods keeps the hours, with the note "No pod". Empty the field to remove them.
+- The hours of a person in two pods count in full in each pod. The table shows a note. See [Open questions](11-open-questions.md).
 
 ## Load
 

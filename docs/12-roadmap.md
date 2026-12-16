@@ -8,13 +8,14 @@ The order is a proposal.
 2. **Split the single file** into modules, with no change in behavior. See the [Refactor plan](16-refactor-plan.md).
 3. **Real data.** Replace the sample catalog with the true hours and days of one department.
 4. **Roles on steps and people.** See question 1 in [Open questions](11-open-questions.md).
+5. **Hours of a person in two pods.** See question 11 in [Open questions](11-open-questions.md).
 
 ## Then
 
-5. **Accounts and one shared board**, with a server.
-6. **Public form links**, so that a requester does not need the board.
-7. **Push to a delivery tool.** When a project goes to a pod: create the project, its steps, dates and people. Start with one tool. Keep the link, so that a second move does not create it again.
-8. **Read progress back**, for hours left and completion.
+6. **Accounts and one shared board**, with a server.
+7. **Public form links**, so that a requester does not need the board.
+8. **Push to a delivery tool.** When a project goes to a pod: create the project, its steps, dates and people. Start with one tool. Keep the link, so that a second move does not create it again.
+9. **Read progress back**, for hours left and completion.
 
 ## Parked by the owner
 

@@ -11,7 +11,7 @@ npm test
 | Sample board | The first load is valid |
 | Drag, undo, redo | Tasks move, and none is lost |
 | Controls | Left-drag selects. Space or Ctrl moves the canvas |
-| Pod hours | The formula, the overload line, and a pod target |
+| Pod hours | The formula, the overload line, the policy with its draft, Save, warning and undo, personal hours, and version 8 and 9 boards |
 | Project form | Lead time, the copy of the steps, the red due date, and safe text |
 | Work type editor | Checks, publish, and old requests keep their steps |
 | Connections | The last input of a card cannot be removed |

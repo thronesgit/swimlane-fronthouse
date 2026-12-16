@@ -53,7 +53,7 @@ See [Pods and capacity](05-pods-and-capacity.md).
 ## Configuration
 
 - **Work types:** the catalog editor. See [Work types](04-work-types.md).
-- **Pod hours:** hours per person each week, and the target utilization of the company.
+- **Pod hours:** a policy for the default hours and the target (whole company, each department or each pod), and personal hours. Changes need a Save. See [Pods and capacity](05-pods-and-capacity.md).
 
 ## Undo
 

@@ -6,7 +6,9 @@
 - **No export or import** of a board in the interface.
 - **The sample hours are invented.**
 - **Load ignores progress.** A task counts its full estimate until it is completed.
-- **No holidays, days off, or part-time people,** except by hand with the weekly hours of a pod.
+- **No holidays or days off.** Part-time people have personal hours.
+- **A name is the identity of a person.** If a person gets a new name in a pod, they are a new person with the default hours. Two people with the same name count as one person.
+- **A person in two pods counts in full in each pod.**
 - **Schedules do not check hours in a day.** Two projects can use the same person on the same day.
 - **One project goes to one pod.**
 - **The clock needs the correct time** on the computer.
