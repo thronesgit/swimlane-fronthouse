@@ -1,0 +1,254 @@
+[
+  {
+    "id": "landing",
+    "k": "p",
+    "n": "Landing page",
+    "desc": "One new page, from the brief to the launch.",
+    "live": true,
+    "steps": [
+      {
+        "n": "Brief",
+        "h": 3,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Copy",
+        "h": 8,
+        "d": 3,
+        "w": false
+      },
+      {
+        "n": "Design",
+        "h": 10,
+        "d": 3,
+        "w": false
+      },
+      {
+        "n": "Build",
+        "h": 8,
+        "d": 2,
+        "w": false
+      },
+      {
+        "n": "Review and launch",
+        "h": 3,
+        "d": 1,
+        "w": false
+      }
+    ]
+  },
+  {
+    "id": "email",
+    "k": "p",
+    "n": "Email campaign",
+    "desc": "One campaign with up to three emails.",
+    "live": true,
+    "steps": [
+      {
+        "n": "Brief",
+        "h": 2,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Copy",
+        "h": 5,
+        "d": 2,
+        "w": false
+      },
+      {
+        "n": "Design",
+        "h": 4,
+        "d": 2,
+        "w": true
+      },
+      {
+        "n": "Build",
+        "h": 3,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Test and send",
+        "h": 2,
+        "d": 1,
+        "w": false
+      }
+    ]
+  },
+  {
+    "id": "article",
+    "k": "p",
+    "n": "Article",
+    "desc": "One article or case study of about 900 words.",
+    "live": true,
+    "steps": [
+      {
+        "n": "Interview",
+        "h": 3,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Draft",
+        "h": 8,
+        "d": 3,
+        "w": false
+      },
+      {
+        "n": "Edit",
+        "h": 4,
+        "d": 2,
+        "w": false
+      },
+      {
+        "n": "Images",
+        "h": 2,
+        "d": 1,
+        "w": true
+      },
+      {
+        "n": "Publish",
+        "h": 1,
+        "d": 1,
+        "w": false
+      }
+    ]
+  },
+  {
+    "id": "report",
+    "k": "p",
+    "n": "Report",
+    "desc": "One report with a short summary.",
+    "live": true,
+    "steps": [
+      {
+        "n": "Collect the data",
+        "h": 4,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Analysis",
+        "h": 4,
+        "d": 2,
+        "w": false
+      },
+      {
+        "n": "Review",
+        "h": 2,
+        "d": 1,
+        "w": false
+      }
+    ]
+  },
+  {
+    "id": "ads",
+    "k": "p",
+    "n": "Ad set",
+    "desc": "One set of ads in four sizes.",
+    "live": true,
+    "steps": [
+      {
+        "n": "Brief",
+        "h": 3,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Copy",
+        "h": 5,
+        "d": 2,
+        "w": false
+      },
+      {
+        "n": "Design",
+        "h": 11,
+        "d": 3,
+        "w": true
+      },
+      {
+        "n": "Review",
+        "h": 2,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Launch",
+        "h": 3,
+        "d": 1,
+        "w": false
+      }
+    ]
+  },
+  {
+    "id": "flow",
+    "k": "p",
+    "n": "CRM workflow",
+    "desc": "One automated process in the CRM.",
+    "live": true,
+    "steps": [
+      {
+        "n": "Map the process",
+        "h": 4,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Build",
+        "h": 6,
+        "d": 2,
+        "w": false
+      },
+      {
+        "n": "Test",
+        "h": 3,
+        "d": 1,
+        "w": false
+      },
+      {
+        "n": "Launch",
+        "h": 1,
+        "d": 1,
+        "w": false
+      }
+    ]
+  },
+  {
+    "id": "edit",
+    "k": "t",
+    "n": "Web page edit",
+    "desc": "A change to text or images on one page.",
+    "live": true,
+    "h": 2,
+    "d": 1
+  },
+  {
+    "id": "social",
+    "k": "t",
+    "n": "Social post",
+    "desc": "One post for one channel.",
+    "live": true,
+    "h": 1.5,
+    "d": 1
+  },
+  {
+    "id": "upload",
+    "k": "t",
+    "n": "Contact list upload",
+    "desc": "One list, cleaned and imported.",
+    "live": true,
+    "h": 2,
+    "d": 1
+  },
+  {
+    "id": "resize",
+    "k": "t",
+    "n": "Image resize",
+    "desc": "One image in up to four sizes.",
+    "live": true,
+    "h": 1,
+    "d": 1
+  }
+]

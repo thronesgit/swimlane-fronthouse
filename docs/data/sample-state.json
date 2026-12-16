@@ -1,0 +1,1180 @@
+{
+  "v": 8,
+  "id": 227,
+  "groups": [
+    {
+      "id": "g1",
+      "name": "Marketing",
+      "cards": [
+        {
+          "id": "a1",
+          "k": 0,
+          "to": "a3",
+          "name": "Project form A",
+          "kind": "p"
+        },
+        {
+          "id": "a2",
+          "k": 0,
+          "to": "a3",
+          "name": "Task form A",
+          "kind": "t"
+        },
+        {
+          "id": "a3",
+          "k": 1,
+          "to": "n204",
+          "name": "Triage A",
+          "l": [
+            {
+              "id": 224,
+              "name": "Change the phone number on the contact page",
+              "type": "edit",
+              "who": "Jonas, Support",
+              "at": 1797382692729,
+              "act": "The new number ends in 0142.",
+              "due": "",
+              "src": "a2",
+              "dep": "g1",
+              "kind": "t",
+              "tn": "Web page edit",
+              "h": 2,
+              "d": 1
+            },
+            {
+              "id": 10,
+              "name": "Partner logos on the site",
+              "type": "landing",
+              "who": "Priya, Sales",
+              "at": 1797386292718,
+              "act": "We have six new partners.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Landing page",
+              "steps": [
+                {
+                  "n": "Brief",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Copy",
+                  "h": 8,
+                  "d": 3,
+                  "w": false
+                },
+                {
+                  "n": "Design",
+                  "h": 10,
+                  "d": 3,
+                  "w": false
+                },
+                {
+                  "n": "Build",
+                  "h": 8,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Review and launch",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 9,
+              "name": "Why do demo leads drop in week two?",
+              "type": "report",
+              "who": "Marcus, Delivery",
+              "at": 1797328692719,
+              "act": "Find the step where leads stop.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Report",
+              "steps": [
+                {
+                  "n": "Collect the data",
+                  "h": 4,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Analysis",
+                  "h": 4,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Review",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 8,
+              "name": "Make the trade show booth look better",
+              "type": "ads",
+              "who": "Elena, Design",
+              "at": 1797231492719,
+              "act": "The banner is old and the colours are wrong.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Ad set",
+              "steps": [
+                {
+                  "n": "Brief",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Copy",
+                  "h": 5,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Design",
+                  "h": 11,
+                  "d": 3,
+                  "w": true
+                },
+                {
+                  "n": "Review",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Launch",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "n204",
+          "k": 2,
+          "to": "n208",
+          "name": "Queue A",
+          "l": [
+            {
+              "id": 1,
+              "name": "Webinar follow-up emails",
+              "type": "email",
+              "who": "Priya, Sales",
+              "at": 1797285492719,
+              "act": "Send three emails to the people who attended. Include the recording and one offer.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Email campaign",
+              "steps": [
+                {
+                  "n": "Brief",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Copy",
+                  "h": 5,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Design",
+                  "h": 4,
+                  "d": 2,
+                  "w": true
+                },
+                {
+                  "n": "Build",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Test and send",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 2,
+              "name": "Quarterly pipeline report",
+              "type": "report",
+              "who": "Tom, Finance",
+              "at": 1797119892720,
+              "act": "Show new pipeline by source for the board meeting.",
+              "due": "2026-12-22",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Report",
+              "steps": [
+                {
+                  "n": "Collect the data",
+                  "h": 4,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Analysis",
+                  "h": 4,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Review",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 225,
+              "name": "Post about the new case study",
+              "type": "social",
+              "who": "Marcus, Delivery",
+              "at": 1797350292729,
+              "act": "Use the quote from the client.",
+              "due": "",
+              "src": "a2",
+              "dep": "g1",
+              "kind": "t",
+              "tn": "Social post",
+              "h": 1.5,
+              "d": 1
+            },
+            {
+              "id": 3,
+              "name": "Rebuild the pricing page",
+              "type": "landing",
+              "who": "Priya, Sales",
+              "at": 1796623092720,
+              "act": "Show the three plans and answer the five most common questions.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Landing page",
+              "steps": [
+                {
+                  "n": "Brief",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Copy",
+                  "h": 8,
+                  "d": 3,
+                  "w": false
+                },
+                {
+                  "n": "Design",
+                  "h": 10,
+                  "d": 3,
+                  "w": false
+                },
+                {
+                  "n": "Build",
+                  "h": 8,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Review and launch",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 4,
+              "name": "Remove duplicate contacts",
+              "type": "flow",
+              "who": "Jonas, Support",
+              "at": 1796860692720,
+              "act": "Merge the contacts that have the same email address.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "CRM workflow",
+              "steps": [
+                {
+                  "n": "Map the process",
+                  "h": 4,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Build",
+                  "h": 6,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Test",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Launch",
+                  "h": 1,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 5,
+              "name": "Case study: logistics client",
+              "type": "article",
+              "who": "Marcus, Delivery",
+              "at": 1797037092720,
+              "act": "Interview the client and write 900 words.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Article",
+              "steps": [
+                {
+                  "n": "Interview",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Draft",
+                  "h": 8,
+                  "d": 3,
+                  "w": false
+                },
+                {
+                  "n": "Edit",
+                  "h": 4,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Images",
+                  "h": 2,
+                  "d": 1,
+                  "w": true
+                },
+                {
+                  "n": "Publish",
+                  "h": 1,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 6,
+              "name": "January newsletter",
+              "type": "email",
+              "who": "Aisha, People",
+              "at": 1797317892720,
+              "act": "Use the three newest articles.",
+              "due": "",
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Email campaign",
+              "steps": [
+                {
+                  "n": "Brief",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Copy",
+                  "h": 5,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Design",
+                  "h": 4,
+                  "d": 2,
+                  "w": true
+                },
+                {
+                  "n": "Build",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Test and send",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "n207",
+          "k": 4,
+          "name": "Completed",
+          "l": [
+            {
+              "id": 13,
+              "name": "Retargeting ad set",
+              "type": "ads",
+              "who": "Priya, Sales",
+              "at": 1796781492720,
+              "act": "Four sizes, two messages.",
+              "due": "",
+              "end": 1797300492720,
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Ad set",
+              "steps": [
+                {
+                  "n": "Brief",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Copy",
+                  "h": 5,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Design",
+                  "h": 11,
+                  "d": 3,
+                  "w": true
+                },
+                {
+                  "n": "Review",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Launch",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 14,
+              "name": "Lost deals report",
+              "type": "report",
+              "who": "Tom, Finance",
+              "at": 1796853492720,
+              "act": "Show why deals were lost.",
+              "due": "",
+              "end": 1797134892720,
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Report",
+              "steps": [
+                {
+                  "n": "Collect the data",
+                  "h": 4,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Analysis",
+                  "h": 4,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Review",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            },
+            {
+              "id": 15,
+              "name": "Onboarding emails",
+              "type": "email",
+              "who": "Jonas, Support",
+              "at": 1796457492720,
+              "act": "Five emails for new clients.",
+              "due": "",
+              "end": 1796868492720,
+              "src": "a1",
+              "dep": "g1",
+              "kind": "p",
+              "tn": "Email campaign",
+              "steps": [
+                {
+                  "n": "Brief",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Copy",
+                  "h": 5,
+                  "d": 2,
+                  "w": false
+                },
+                {
+                  "n": "Design",
+                  "h": 4,
+                  "d": 2,
+                  "w": true
+                },
+                {
+                  "n": "Build",
+                  "h": 3,
+                  "d": 1,
+                  "w": false
+                },
+                {
+                  "n": "Test and send",
+                  "h": 2,
+                  "d": 1,
+                  "w": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "n208",
+          "k": 3,
+          "to": "n207",
+          "name": "Pod group A",
+          "pods": [
+            {
+              "id": "p1",
+              "name": "Pod A",
+              "ppl": [
+                "Maya K.",
+                "Josh T."
+              ],
+              "l": [
+                {
+                  "id": 11,
+                  "name": "Audit offer landing page",
+                  "type": "landing",
+                  "who": "Marcus, Delivery",
+                  "at": 1796709492720,
+                  "act": "Build one page for the audit offer.",
+                  "due": "",
+                  "src": "a1",
+                  "dep": "g1",
+                  "kind": "p",
+                  "tn": "Landing page",
+                  "steps": [
+                    {
+                      "n": "Brief",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Copy",
+                      "h": 8,
+                      "d": 3,
+                      "w": false
+                    },
+                    {
+                      "n": "Design",
+                      "h": 10,
+                      "d": 3,
+                      "w": false
+                    },
+                    {
+                      "n": "Build",
+                      "h": 8,
+                      "d": 2,
+                      "w": false
+                    },
+                    {
+                      "n": "Review and launch",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    }
+                  ],
+                  "in": 1797300492729
+                },
+                {
+                  "id": 7,
+                  "name": "Route demo requests to sales",
+                  "type": "flow",
+                  "who": "Priya, Sales",
+                  "at": 1797202692720,
+                  "act": "Assign each demo request in less than five minutes.",
+                  "due": "",
+                  "src": "a1",
+                  "dep": "g1",
+                  "kind": "p",
+                  "tn": "CRM workflow",
+                  "steps": [
+                    {
+                      "n": "Map the process",
+                      "h": 4,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Build",
+                      "h": 6,
+                      "d": 2,
+                      "w": false
+                    },
+                    {
+                      "n": "Test",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Launch",
+                      "h": 1,
+                      "d": 1,
+                      "w": false
+                    }
+                  ],
+                  "in": 1797300492729
+                },
+                {
+                  "id": 222,
+                  "name": "Quote page for large clients",
+                  "type": "landing",
+                  "who": "Priya, Sales",
+                  "at": 1797184692724,
+                  "act": "Add a form and three example projects.",
+                  "due": "",
+                  "src": "a1",
+                  "dep": "g1",
+                  "kind": "p",
+                  "tn": "Landing page",
+                  "steps": [
+                    {
+                      "n": "Brief",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Copy",
+                      "h": 8,
+                      "d": 3,
+                      "w": false
+                    },
+                    {
+                      "n": "Design",
+                      "h": 10,
+                      "d": 3,
+                      "w": false
+                    },
+                    {
+                      "n": "Build",
+                      "h": 8,
+                      "d": 2,
+                      "w": false
+                    },
+                    {
+                      "n": "Review and launch",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    }
+                  ],
+                  "in": 1797300492729
+                },
+                {
+                  "id": 223,
+                  "name": "Ad set for the spring event",
+                  "type": "ads",
+                  "who": "Elena, Design",
+                  "at": 1797263892724,
+                  "act": "Four sizes, two messages.",
+                  "due": "",
+                  "src": "a1",
+                  "dep": "g1",
+                  "kind": "p",
+                  "tn": "Ad set",
+                  "steps": [
+                    {
+                      "n": "Brief",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Copy",
+                      "h": 5,
+                      "d": 2,
+                      "w": false
+                    },
+                    {
+                      "n": "Design",
+                      "h": 11,
+                      "d": 3,
+                      "w": true
+                    },
+                    {
+                      "n": "Review",
+                      "h": 2,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Launch",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    }
+                  ],
+                  "in": 1797300492729
+                }
+              ]
+            },
+            {
+              "id": "p2",
+              "name": "Pod B",
+              "ppl": [
+                "Sam R."
+              ],
+              "l": [
+                {
+                  "id": 12,
+                  "name": "Article on CRM data",
+                  "type": "article",
+                  "who": "Elena, Design",
+                  "at": 1796803092720,
+                  "act": "Write for operations leads.",
+                  "due": "",
+                  "src": "a1",
+                  "dep": "g1",
+                  "kind": "p",
+                  "tn": "Article",
+                  "steps": [
+                    {
+                      "n": "Interview",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Draft",
+                      "h": 8,
+                      "d": 3,
+                      "w": false
+                    },
+                    {
+                      "n": "Edit",
+                      "h": 4,
+                      "d": 2,
+                      "w": false
+                    },
+                    {
+                      "n": "Images",
+                      "h": 2,
+                      "d": 1,
+                      "w": true
+                    },
+                    {
+                      "n": "Publish",
+                      "h": 1,
+                      "d": 1,
+                      "w": false
+                    }
+                  ],
+                  "in": 1797300492729
+                },
+                {
+                  "id": 226,
+                  "name": "Upload the event contact list",
+                  "type": "upload",
+                  "who": "Priya, Sales",
+                  "at": 1797321492729,
+                  "act": "About 300 contacts from the trade show.",
+                  "due": "",
+                  "src": "a2",
+                  "dep": "g1",
+                  "in": 1797383292729,
+                  "kind": "t",
+                  "tn": "Contact list upload",
+                  "h": 2,
+                  "d": 1
+                }
+              ]
+            },
+            {
+              "id": "p3",
+              "name": "Pod C",
+              "ppl": [
+                "Lena N."
+              ],
+              "l": []
+            },
+            {
+              "id": "n216",
+              "name": "Pod D",
+              "ppl": [
+                "Ana R.",
+                "Leo F."
+              ],
+              "l": []
+            },
+            {
+              "id": "n220",
+              "name": "Pod E",
+              "ppl": [
+                "Mina S.",
+                "Ravi K."
+              ],
+              "l": [
+                {
+                  "id": 219,
+                  "name": "Landing page for the spring event",
+                  "type": "landing",
+                  "who": "Priya, Sales",
+                  "at": 1797224292724,
+                  "act": "Show the agenda and the form.",
+                  "due": "",
+                  "src": "a1",
+                  "dep": "g1",
+                  "kind": "p",
+                  "tn": "Landing page",
+                  "steps": [
+                    {
+                      "n": "Brief",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    },
+                    {
+                      "n": "Copy",
+                      "h": 8,
+                      "d": 3,
+                      "w": false
+                    },
+                    {
+                      "n": "Design",
+                      "h": 10,
+                      "d": 3,
+                      "w": false
+                    },
+                    {
+                      "n": "Build",
+                      "h": 8,
+                      "d": 2,
+                      "w": false
+                    },
+                    {
+                      "n": "Review and launch",
+                      "h": 3,
+                      "d": 1,
+                      "w": false
+                    }
+                  ],
+                  "in": 1797300492729
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "c": 0,
+      "types": [
+        {
+          "id": "landing",
+          "k": "p",
+          "n": "Landing page",
+          "desc": "One new page, from the brief to the launch.",
+          "live": true,
+          "steps": [
+            {
+              "n": "Brief",
+              "h": 3,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Copy",
+              "h": 8,
+              "d": 3,
+              "w": false
+            },
+            {
+              "n": "Design",
+              "h": 10,
+              "d": 3,
+              "w": false
+            },
+            {
+              "n": "Build",
+              "h": 8,
+              "d": 2,
+              "w": false
+            },
+            {
+              "n": "Review and launch",
+              "h": 3,
+              "d": 1,
+              "w": false
+            }
+          ]
+        },
+        {
+          "id": "email",
+          "k": "p",
+          "n": "Email campaign",
+          "desc": "One campaign with up to three emails.",
+          "live": true,
+          "steps": [
+            {
+              "n": "Brief",
+              "h": 2,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Copy",
+              "h": 5,
+              "d": 2,
+              "w": false
+            },
+            {
+              "n": "Design",
+              "h": 4,
+              "d": 2,
+              "w": true
+            },
+            {
+              "n": "Build",
+              "h": 3,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Test and send",
+              "h": 2,
+              "d": 1,
+              "w": false
+            }
+          ]
+        },
+        {
+          "id": "article",
+          "k": "p",
+          "n": "Article",
+          "desc": "One article or case study of about 900 words.",
+          "live": true,
+          "steps": [
+            {
+              "n": "Interview",
+              "h": 3,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Draft",
+              "h": 8,
+              "d": 3,
+              "w": false
+            },
+            {
+              "n": "Edit",
+              "h": 4,
+              "d": 2,
+              "w": false
+            },
+            {
+              "n": "Images",
+              "h": 2,
+              "d": 1,
+              "w": true
+            },
+            {
+              "n": "Publish",
+              "h": 1,
+              "d": 1,
+              "w": false
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "k": "p",
+          "n": "Report",
+          "desc": "One report with a short summary.",
+          "live": true,
+          "steps": [
+            {
+              "n": "Collect the data",
+              "h": 4,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Analysis",
+              "h": 4,
+              "d": 2,
+              "w": false
+            },
+            {
+              "n": "Review",
+              "h": 2,
+              "d": 1,
+              "w": false
+            }
+          ]
+        },
+        {
+          "id": "ads",
+          "k": "p",
+          "n": "Ad set",
+          "desc": "One set of ads in four sizes.",
+          "live": true,
+          "steps": [
+            {
+              "n": "Brief",
+              "h": 3,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Copy",
+              "h": 5,
+              "d": 2,
+              "w": false
+            },
+            {
+              "n": "Design",
+              "h": 11,
+              "d": 3,
+              "w": true
+            },
+            {
+              "n": "Review",
+              "h": 2,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Launch",
+              "h": 3,
+              "d": 1,
+              "w": false
+            }
+          ]
+        },
+        {
+          "id": "flow",
+          "k": "p",
+          "n": "CRM workflow",
+          "desc": "One automated process in the CRM.",
+          "live": true,
+          "steps": [
+            {
+              "n": "Map the process",
+              "h": 4,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Build",
+              "h": 6,
+              "d": 2,
+              "w": false
+            },
+            {
+              "n": "Test",
+              "h": 3,
+              "d": 1,
+              "w": false
+            },
+            {
+              "n": "Launch",
+              "h": 1,
+              "d": 1,
+              "w": false
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "k": "t",
+          "n": "Web page edit",
+          "desc": "A change to text or images on one page.",
+          "live": true,
+          "h": 2,
+          "d": 1
+        },
+        {
+          "id": "social",
+          "k": "t",
+          "n": "Social post",
+          "desc": "One post for one channel.",
+          "live": true,
+          "h": 1.5,
+          "d": 1
+        },
+        {
+          "id": "upload",
+          "k": "t",
+          "n": "Contact list upload",
+          "desc": "One list, cleaned and imported.",
+          "live": true,
+          "h": 2,
+          "d": 1
+        },
+        {
+          "id": "resize",
+          "k": "t",
+          "n": "Image resize",
+          "desc": "One image in up to four sizes.",
+          "live": true,
+          "h": 1,
+          "d": 1
+        }
+      ]
+    }
+  ],
+  "shared": [],
+  "cfg": {
+    "hpp": 38.5,
+    "util": 80
+  }
+}
