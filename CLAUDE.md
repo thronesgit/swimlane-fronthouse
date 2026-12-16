@@ -1,6 +1,6 @@
 # Instructions for Claude Code
 
-SwimlaneFronthouse is a work intake and delegation board. Read `docs/00-start-here.md` first, then the document for the area that you will change.
+SwimlaneFronthouse is a work intake and delegation board. Read `docs/00-start-here.md` and `docs/21-handoff.md` first, then the document for the area that you will change.
 
 ## Commands
 
@@ -20,6 +20,7 @@ SwimlaneFronthouse is a work intake and delegation board. Read `docs/00-start-he
 6. The shares of a shared pod add up to 100%, and two or more groups use it.
 7. No task is lost or copied when a person changes the layout.
 8. A request keeps the steps that it had when it came in. Edits to a work type apply to new requests only.
+9. Only the active pod hours policy has values. A change to a coarser policy shows a warning, and nothing changes before Save. Personal hours stay.
 
 ## Working with the owner
 

@@ -9,7 +9,7 @@ A work intake and delegation board. Requests enter through forms, wait in triage
 
 ## Status
 
-Interactive prototype, version 8, frozen on 2026-12-15. All people, tasks and hours are samples. There is no server: each browser keeps its own board in `localStorage`.
+Interactive prototype, version 10. All people, tasks and hours are samples. There is no server: each browser keeps its own board in `localStorage`.
 
 ## Run it
 
@@ -32,7 +32,7 @@ To use a Chrome that is already installed: `CHROME_PATH=/path/to/chrome npm test
 | `CLAUDE.md` | Instructions for Claude Code |
 | `docs/` | Product, design and technical documentation. Start with [docs/README.md](docs/README.md) |
 | `tests/` | Playwright tests and the rules that the data must obey |
-| `archive/` | The eight published versions, stored as text so that they cannot run on the live site |
+| `archive/` | Versions 1 to 10, stored as text so that they cannot run on the live site |
 
 ## Continue in Claude Code
 

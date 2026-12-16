@@ -1,6 +1,6 @@
 {
   "name": "swimlane-fronthouse",
-  "version": "0.8.0",
+  "version": "0.10.0",
   "private": true,
   "description": "Work intake and delegation board. Static, no build step.",
   "scripts": {
