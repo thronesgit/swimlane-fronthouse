@@ -1,0 +1,15 @@
+{
+  "name": "swimlane-fronthouse",
+  "version": "0.8.0",
+  "private": true,
+  "description": "Work intake and delegation board. Static, no build step.",
+  "scripts": {
+    "dev": "serve . -l 3000",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0",
+    "serve": "^14.2.4"
+  }
+}
