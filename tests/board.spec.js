@@ -5,8 +5,10 @@ const { state, check } = require('./invariants');
 const ids = (page, key) => page.locator(`[data-list="${key}"] .tk`).evaluateAll(a => a.map(e => +e.dataset.id));
 const cards = async page => (await state(page)).groups[0].cards;
 const stage = async (page, k) => (await cards(page)).find(c => c.k === k);
+// the sidebar animation moves the canvas when the page opens, so wait until it stops
+const still = page => page.waitForFunction(() => { const t = document.querySelector('#world').style.transform + document.querySelector('.tk').getBoundingClientRect().x; if (window._t !== t) { window._t = t; window._n = 0; } return ++window._n > 4; }, null, { polling: 100 });
 let errors;
-test.beforeEach(async ({ page }) => { errors = []; page.on('pageerror', e => errors.push(String(e))); await page.goto('/'); await page.waitForSelector('.tk'); });
+test.beforeEach(async ({ page }) => { errors = []; page.on('pageerror', e => errors.push(String(e))); await page.goto('/'); await page.waitForSelector('.tk'); await still(page); });
 test.afterEach(() => expect(errors).toEqual([]));
 
 async function drag(page, from, to, fx = .5, fy = .5) {
@@ -38,7 +40,6 @@ test('drag: triage to queue, reorder, complete, undo, redo', async ({ page }) =>
 test('left-drag selects; Space or Ctrl with drag moves the canvas', async ({ page }) => {
   const at = () => page.locator('#world').evaluate(e => e.style.transform);
   const sweep = async () => { await page.mouse.move(500, 700); await page.mouse.down(); await page.mouse.move(700, 500, { steps: 4 }); await page.mouse.up(); };
-  await page.waitForTimeout(500); // the sidebar animation ends first
   const start = await at(); await sweep(); expect(await at()).toBe(start); expect(await page.locator('.tk.sel').count()).toBeGreaterThan(0);
   await page.keyboard.down('Space'); await sweep(); await page.keyboard.up('Space'); const p1 = await at(); expect(p1).not.toBe(start);
   await page.keyboard.down('Control'); await sweep(); await page.keyboard.up('Control'); expect(await at()).not.toBe(p1);
@@ -106,7 +107,7 @@ test('personal hours: a contractor with 20 h keeps them with each policy', async
   const { tab, row, save, press } = await policyBoard(page), al = page.locator('[data-hp="al"]');
   await expect(al).toHaveAttribute('placeholder', '38.5'); await al.fill('20'); await expect(row('Duo')).toHaveText('61.6 h 46.8 h'); await save();
   for (const by of ['pod', 'dep', 'co']) { await page.selectOption('#h-by', by); await save(); await expect(row('Duo')).toHaveText('46.8 h'); await expect(al).toHaveValue('20'); }
-  await page.click('nav a >> nth=0');
+  await page.click('nav a >> nth=0'); await expect(page.locator('[data-pod="p1"]')).toBeVisible(); // the board is drawn again first
   const duo = (await state(page)).groups[1].cards.find(c => c.k === 3).pods.find(p => p.name === 'Duo').id;
   await press(`[data-pd="${duo}"]`); await expect(page.locator('#p-c')).toHaveText('(1 × 20 h + 1 × 38.5 h) × 80% = 46.8 h available each week');
   // a person who leaves a pod keeps the hours; a person in two pods has a note
