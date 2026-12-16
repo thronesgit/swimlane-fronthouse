@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Swim Lane</title>
+<meta name="claude:search" content="Swim Lane, a light work intake board on one screen. A short form sends requests to triage. A person drags task cards from triage into a queue ordered hot to cold, then into pods of people, then to completed. Each card counts the hours since it came in. Clean white panels, soft grey text, one blue accent, a top bar and a folding sidebar. Also called a kanban board or work queue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2129;--mut:#626a78;--line:#e4e8f0;--blue:#0560fd;--tint:#e8f0ff;--h:34px;--fs:13px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#edf2fb linear-gradient(150deg,#f4f7fd,#e8effb 50%,#f3f0fb) fixed;color:var(--ink);font:400 var(--fs)/1.4 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:14px;font-weight:600}
+.m{font-size:12px;color:var(--mut)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button,input,select,textarea{font:500 var(--fs)/1.2 Figtree,system-ui,sans-serif;color:inherit;border-radius:9px}
+button{min-height:var(--h);padding:0 12px;border:0;background:#eef1f6;cursor:pointer}button:hover{background:#e4e9f2}
+button.go{background:var(--blue);color:#fff}button.go:hover{background:#0450d6}
+input,select,textarea{width:100%;min-height:var(--h);padding:7px 10px;border:1px solid var(--line);background-color:#f7f9fc}textarea{display:block;resize:vertical}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(pointer:coarse){:root{--h:44px}input,select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{display:grid;grid-template:60px minmax(0,1fr)/212px minmax(0,1fr);min-height:100%;transition:grid-template-columns .2s}
+.app.shut{grid-template-columns:68px minmax(0,1fr)}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 18px 0 14px;background:#ffffffb3;border-bottom:1px solid #fff;box-shadow:0 1px 0 #1b2a4a0d;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.ic{width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:none;color:var(--mut)}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;letter-spacing:-.01em}.brand svg{stroke:none}
+.user{margin-left:auto;display:flex;align-items:center;gap:9px;line-height:1.25}.user strong{display:block;font-weight:600}
+.face{width:32px;height:32px;border-radius:50%;background:#d8e4fb;color:#4a6396;display:grid;place-items:end center;overflow:hidden}.face svg{fill:currentColor;stroke:none}
+nav{padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:60px;align-self:start}
+nav a{display:flex;align-items:center;gap:12px;height:42px;padding:0 11px;border-radius:11px;color:var(--mut);font-weight:500;font-size:14px;text-decoration:none;white-space:nowrap;overflow:hidden}
+nav a:hover{background:#ffffffa6}nav a[aria-current]{background:var(--blue);color:#fff}
+.shut nav span{opacity:0}
+@media(max-width:719px){.app,.app.shut{grid-template-columns:minmax(0,1fr)}nav{position:fixed;z-index:6;inset:60px auto 0 0;width:230px;background:#f7f9fd;box-shadow:8px 0 30px #1b2a4a1f;transition:translate .2s}.shut nav{translate:-110%;visibility:hidden}.shut nav span{opacity:1}.user div{display:none}}
+main{container-type:inline-size;padding:26px clamp(14px,2.4vw,36px) 30px}
+</style>
+<div class="app" id="app">
+<header class="top">
+ <button class="ic" id="side" aria-label="Open or close the sidebar" aria-controls="nav"><svg width="19" height="19" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button>
+ <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#0560fd"/><rect x="5" y="6.500" width="11" height="3" rx="1.500" fill="#fff"/><rect x="10" y="11.500" width="11" height="3" rx="1.500" fill="#fff" opacity=".75"/><rect x="5" y="16.500" width="8" height="3" rx="1.500" fill="#fff" opacity=".5"/></svg>Swim Lane</div>
+ <div class="user"><span class="face" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="10" r="5"/><path d="M3 27a10 9.500 0 0 1 20 0z"/></svg></span><div><strong>User name</strong><span class="m">Manager</span></div></div>
+ <button class="ic" id="gear" aria-label="Open configuration" title="Configuration"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M12.200 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.700l-.4.300a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.700.7l-.2.400a2 2 0 0 0 .7 2.700l.2.100a2 2 0 0 1 1 1.700v.5a2 2 0 0 1-1 1.800l-.2.100a2 2 0 0 0-.7 2.700l.2.400a2 2 0 0 0 2.700.7l.2-.1a2 2 0 0 1 2 0l.4.300a2 2 0 0 1 1 1.700v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.700l.4-.3a2 2 0 0 1 2 0l.2.100a2 2 0 0 0 2.700-.7l.2-.4a2 2 0 0 0-.7-2.700l-.2-.1a2 2 0 0 1-1-1.800v-.5a2 2 0 0 1 1-1.700l.2-.1a2 2 0 0 0 .7-2.700l-.2-.4a2 2 0 0 0-2.700-.7l-.2.100a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.700V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
+</header>
+<nav id="nav" aria-label="Views">
+ <a href="#swim-lane" title="Swim lane"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M4 6h10M9 12h11M4 18h8"/></svg><span>Swim lane</span></a>
+ <a href="#reporting" title="Reporting"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>Reporting</span></a>
+ <a href="#configuration" title="Configuration"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.600"/><circle cx="8" cy="16" r="2.600"/></svg><span>Configuration</span></a>
+</nav>
+
+<style>
+#board{display:grid;gap:22px;max-width:1280px;margin:auto;grid-template-columns:minmax(0,.86fr) minmax(0,1.06fr) minmax(0,1.36fr) minmax(0,1.06fr) minmax(0,1.06fr);grid-template-areas:"done pods queue triage intake"}
+.o{grid-area:done}.p{grid-area:pods}.q{grid-area:queue}.g{grid-area:triage}.f{grid-area:intake}
+@container(max-width:1010px){#board{gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto 1fr;grid-template-areas:"pods queue triage" "done queue intake"}}
+@container(max-width:600px){#board{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"triage" "queue" "pods" "done" "intake"}}
+section{background:#ffffffa8;border:1px solid #fff;border-radius:16px;padding:14px;box-shadow:0 6px 24px #1b2a4a0d;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:7px;height:22px;margin-bottom:12px}
+.n{font-size:12px;font-weight:600;color:var(--mut);background:#e7ecf5;border-radius:9px;padding:1px 7px}
+.list{position:relative;flex:1;min-height:56px;border-radius:12px;transition:background .15s,box-shadow .15s}
+.over{background:var(--tint);box-shadow:0 0 0 5px var(--tint)}
+.tk{display:block;width:100%;padding:10px 11px;margin-bottom:8px;min-height:0;background:#fff;border-radius:11px;box-shadow:0 1px 2px #1b2a4a14,0 0 0 1px #1b2a4a0a;text-align:left;font-weight:400;line-height:1.35;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.tk:hover{background:#fff;box-shadow:0 2px 8px #1b2a4a1f,0 0 0 1px #0560fd40}
+.tk strong{display:block;font-weight:600;line-height:1.3;overflow-wrap:break-word}
+.tk .ft{display:flex;justify-content:space-between;gap:8px;margin-top:5px}.tk .ft>:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-weight:500}
+.act{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px}
+.q .tk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:center}
+.rk{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.end{font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px}.end::after{content:"";flex:1;height:2px;border-radius:1px;background:currentColor;opacity:.22}.end.h{color:#c8202f;margin-bottom:9px}.end.c{color:#1657c4;margin-top:4px}
+.q .list{flex:none}.q .sp{flex:1}
+.pod{background:#eaf0fa;border-radius:13px;padding:10px;margin-bottom:10px}.pod:last-child{margin:0}.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-weight:600}
+.ppl{display:flex}.ppl i{font:600 10px/22px Figtree,sans-serif;width:24px;height:24px;border:1px solid #fff;border-radius:50%;text-align:center;margin-left:-5px}
+.pod .list{min-height:52px}.pod .tk:last-child{margin-bottom:0}
+.none{position:absolute;inset:0;border:1.500px dashed #b9c6de;border-radius:11px;display:grid;place-items:center;color:var(--mut);font-size:12px;pointer-events:none}.list>.none:not(:only-child){display:none}
+.o .tk{background:#ffffff8c;box-shadow:none}
+.gap{border:1.500px dashed var(--blue);background:#fff9;border-radius:11px;margin-bottom:8px}
+.pod .gap{height:4px!important;border:0;background:var(--blue);margin:-2px 0 2px;border-radius:2px}.pod .none~.gap{display:none}.pod .none{display:grid!important}
+.ghost{position:fixed;z-index:20;pointer-events:none;margin:0;rotate:1.5deg;box-shadow:0 14px 34px #1b2a4a38!important;background:#fff!important}
+.src{display:none!important}.drag,.drag *{cursor:grabbing!important}
+form label{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-bottom:10px}form label>*{margin-top:4px;color:var(--ink)}
+#soon{max-width:1280px;margin:auto;color:var(--mut);padding:8px}#soon h2{font-size:22px;color:var(--ink);margin-bottom:4px}
+.note{max-width:1280px;margin:16px auto 0}
+[hidden]{display:none!important}
+</style>
+<main>
+<h1 class="vh">Swim Lane</h1>
+<div id="view"><div id="board">
+ <section class="f"><div class="hd"><h2>Intake</h2></div>
+  <form id="form">
+   <label>Task name<input id="f-name" required maxlength="70"></label>
+   <label>Work type<select id="f-type"></select></label>
+   <label>Requester<input id="f-who" required list="people" maxlength="30"><datalist id="people"></datalist></label>
+   <label>Action needed<textarea id="f-act" rows="3" required maxlength="400"></textarea></label>
+   <label>Fixed due date, if any<input id="f-due" type="date"></label>
+   <button class="go" style="width:100%;margin-top:4px">Submit</button>
+  </form></section>
+ <section class="g" data-zone="triage"><div class="hd"><h2>Triage</h2><span class="n" id="n-triage"></span></div><div class="list" data-list="triage"></div></section>
+ <section class="q" data-zone="queue"><div class="hd"><h2>Queue</h2><span class="n" id="n-queue"></span></div><p class="end h">Hot</p><div class="list" data-list="queue"></div><p class="end c">Cold</p><div class="sp"></div></section>
+ <section class="p"><div class="hd"><h2>Pods</h2><span class="n" id="n-pods"></span></div><div id="pods"></div></section>
+ <section class="o" data-zone="done"><div class="hd"><h2>Completed</h2><span class="n" id="n-done"></span></div><div class="list" data-list="done"></div></section>
+</div><p class="m note">Sample people and tasks. Changes stay in this browser.</p></div>
+<div id="soon" hidden><h2></h2><p>This view is empty for now.</p></div>
+</main></div>
+
+<style>
+dialog{border:0;border-radius:18px;background:#fff;color:var(--ink);width:min(460px,calc(100vw - 24px));max-height:88vh;padding:20px;box-shadow:0 20px 60px #0d1f4a40}
+dialog::backdrop{background:#2438663d}dialog h2{font-size:18px;line-height:1.25;margin-bottom:6px}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}dt{font-size:12px;color:var(--mut)}dd{margin:0;font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.acts.b{justify-content:space-between;margin-top:20px}
+#toast{position:fixed;z-index:9;left:50%;bottom:20px;translate:-50% 0;background:#1d2129;color:#fff;border-radius:12px;padding:6px 6px 6px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0d1f4a40;max-width:calc(100vw - 24px)}#toast button{background:#3a404c;color:#fff;min-height:30px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={landing:['Landing page',32],email:['Email campaign',16],report:['Report',10],flow:['CRM workflow',14],article:['Article',18],ads:['Ad set',24],other:['Something else',0]};
+const who=['Priya, Sales','Marcus, Delivery','Elena, Design','Tom, Finance','Aisha, People','Jonas, Support'];
+const PODS=[['Pod A',[['MK','Maya K.','#d9e6ff','#1c4fae'],['JT','Josh T.','#ffe3d6','#9a4312']]],['Pod B',[['SR','Sam R.','#dcf3e4','#1c6b3d']]],['Pod C',[['LN','Lena N.','#efe2ff','#6a34a8']]]];
+const NAME={triage:'Triage',queue:'Queue',pod0:'Pod A',pod1:'Pod B',pod2:'Pod C',done:'Completed'},HR=36e5;
+const C=(id,name,type,w,h,act,x={})=>({id,name,type,who:w,at:Date.now()-h*HR-6e5,act,due:'',...x});
+const ymd=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const seed=()=>({v:3,id:100,l:{
+triage:[C(10,'Partner logos on the site','landing',who[0],2,'We have six new partners.'),C(9,'Why do demo leads drop in week two?','report',who[1],18,'Find the step where leads stop.'),C(8,'Make the trade show booth look better','other',who[2],45,'The banner is old and the colours are wrong.')],
+queue:[C(1,'Webinar follow-up emails','email',who[0],30,'Send three emails to the people who attended. Include the recording and one offer.'),C(2,'Quarterly pipeline report','report',who[3],76,'Show new pipeline by source for the board meeting.',{due:ymd(7)}),C(3,'Rebuild the pricing page','landing',who[0],214,'Show the three plans and answer the five most common questions.'),C(4,'Remove duplicate contacts','flow',who[5],148,'Merge the contacts that have the same email address.'),C(5,'Case study: logistics client','article',who[1],99,'Interview the client and write 900 words.'),C(6,'January newsletter','email',who[4],21,'Use the three newest articles.')],
+pod0:[C(11,'Audit offer landing page','landing',who[1],190,'Build one page for the audit offer.'),C(7,'Route demo requests to sales','flow',who[0],53,'Assign each demo request in less than five minutes.')],
+pod1:[C(12,'Article on CRM data','article',who[2],164,'Write for operations leads.')],pod2:[],
+done:[C(13,'Retargeting ad set','ads',who[0],170,'Four sizes, two messages.',{end:Date.now()-26*HR}),C(14,'Lost deals report','report',who[3],150,'Show why deals were lost.',{end:Date.now()-72*HR}),C(15,'Onboarding emails','email',who[5],260,'Five emails for new clients.',{end:Date.now()-146*HR})]}});
+const KEY='intake-board-1',old1=new Set(['Update the careers page','Event invitation emails','Monthly channel report','Assign leads by region','Interview with the support lead','Spring ad set','Something for the partner summit','Win-back emails','Form error on mobile','Service page for audits','Which blog posts bring demos?','Client story: retail']);
+let S,H=[],tm;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const conv=a=>{const b=seed(),names=new Set(Object.values(b.l).flat().map(c=>c.name)),z=new Date(a.v==2?a.base:Date.now()).getTime(),off=a.v==2?0:a.day||0;
+ const wd=n=>{const d=new Date(z),s=n<0?-1:1;let k=Math.abs(n);while(k){d.setDate(d.getDate()+s);if(d.getDay()%6)k--}return d};
+ const own=c=>c&&c.who&&!names.has(c.name)&&!old1.has(c.name),mv=c=>{const u=c.due==null?null:wd(c.due-off);return{id:b.id++,name:c.name||c.n,type:T[c.type||c.t]?c.type||c.t:'other',who:c.who,act:c.act||'',at:Math.min(Date.now(),wd((c.sub??0)-off).getTime()),due:u?u.getFullYear()+'-'+String(u.getMonth()+1).padStart(2,'0')+'-'+String(u.getDate()).padStart(2,'0'):''}};
+ b.l.queue.push(...(a.lane||[]).filter(own).map(mv));b.l.triage.unshift(...(a.gate||[]).filter(own).map(mv));(a.pods||[]).forEach((p,i)=>{if(own(p.c)&&b.l['pod'+i])b.l['pod'+i].push(mv(p.c))});
+ b.l.done.unshift(...(a.out||[]).filter(o=>own({...o,name:o.n})).map(o=>({...mv(o),end:Date.now()})));return b};
+if(!S)S=seed();else if(S.v!=3){try{S=conv(S)}catch(e){S=seed()}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=t=>{$('toast').firstElementChild.textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,6000)};
+const act=(fn,t)=>{H.push(JSON.stringify(S));if(H.length>60)H.shift();fn();draw();if(t)toast(t);else $('toast').hidden=true};
+const undo=()=>{if(H.length){S=JSON.parse(H.pop());$('toast').hidden=true;draw()}};
+const hrs=c=>{const h=Math.floor(((c.end||Date.now())-c.at)/HR);return h<1?'<1 h':h.toLocaleString('en-CA')+' h'};
+const day=v=>{const d=typeof v=='number'?new Date(v):new Date(...v.split('-').map((x,i)=>i==1?x-1:+x));return d.toLocaleDateString('en-CA',{day:'numeric',month:'short'})};
+const find=id=>{for(const k in S.l){const i=S.l[k].findIndex(c=>c.id==id);if(i>=0)return[k,i,S.l[k][i]]}return[]};
+const move=(id,to,at)=>{const[k,i,c]=find(id);S.l[k].splice(i,1);if(to=='done'){if(k!='done')c.end=Date.now()}else delete c.end;S.l[to].splice(at,0,c)};
+const rank=(i,n)=>{const t=n<2?0:i/(n-1),m=(a,b,c)=>t<.5?`color-mix(in oklab,${a},${b} ${t*200}%)`:`color-mix(in oklab,${b},${c} ${t*200-100}%)`;return`background:${m('#ffdfe2','#ffecd0','#dfeaff')};color:${m('#c01a2a','#8c5000','#1452bd')}`};
+const clock='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const tk=(c,k,i,n)=>{const ft=`<span class="ft m"><span>${esc(k=='done'?day(c.end):k=='triage'?c.who:T[c.type][0])}${c.due&&k!='done'?', due '+day(c.due):''}</span><span class="t" title="Hours since the request came in">${clock}<span data-h="${c.id}">${hrs(c)}</span></span></span>`,b=`<strong>${esc(c.name)}</strong>${k=='triage'?`<span class="act m">${esc(c.act)}</span>`:''}${ft}`;
+ return`<button class="tk" id="c${c.id}" data-id="${c.id}">${k=='queue'?`<span class="rk" style="${rank(i,n)}">${i+1}</span><span>${b}</span>`:b}</button>`};
+const EMPTY={triage:'No new requests',queue:'Drag a card here',done:'Drag finished work here'};
+$('pods').innerHTML=PODS.map(([n,m],i)=>`<div class="pod" data-zone="pod${i}"><div class="ph"><span>${n}</span><span class="ppl">${m.map(x=>`<i style="background:${x[2]};color:${x[3]}" title="${x[1]}">${x[0]}</i>`).join('')}</span></div><div class="list" data-list="pod${i}"></div></div>`).join('');
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const flip=(fn,sel='.tk:not(.ghost)')=>{const o=new Map($$(sel).map(e=>[e.id,e.getBoundingClientRect()]));fn();if(calm.matches)return;for(const e of $$(sel)){const a=o.get(e.id),b=e.getBoundingClientRect();if(a&&a.width&&b.width&&(a.top!=b.top||a.left!=b.left))e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:180,easing:'ease-out'})}};
+const draw=()=>{const foc=document.activeElement?.id;
+ flip(()=>{for(const e of $$('.list')){const k=e.dataset.list,a=S.l[k];e.innerHTML=a.map((c,i)=>tk(c,k,i,a.length)).join('')||`<span class="none">${EMPTY[k]||'Drag a card here'}</span>`}});
+ for(const k of['triage','queue','done'])$('n-'+k).textContent=S.l[k].length;$('n-pods').textContent=PODS.reduce((a,_,i)=>a+S.l['pod'+i].length,0);
+ save();if(foc&&document.activeElement?.id!=foc)$(foc)?.focus({preventScroll:true})};
+
+let D=null,P=null,skip=false;
+const start=()=>{const{el,x,y}=P,r=el.getBoundingClientRect();if(!r.width){P=null;return}
+ const g=el.cloneNode(true);g.removeAttribute('id');g.classList.add('ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';document.body.append(g);
+ const gap=document.createElement('div');gap.className='gap';gap.style.height=r.height+'px';el.after(gap);el.classList.add('src');
+ D={el,g,gap,dx:x-r.left,dy:y-r.top,x,y};if(el.closest('.q')){g.style.display='grid';g.style.gridTemplateColumns='24px minmax(0,1fr)';g.style.gap='10px';g.style.alignItems='center'}
+ document.documentElement.classList.add('drag');place();D.t=setInterval(()=>{const v=D.y<90?-14:D.y>innerHeight-60?14:0;if(v&&document.documentElement.scrollHeight>innerHeight){scrollBy(0,v);place()}},16)};
+const place=()=>{D.g.style.left=D.x-D.dx+'px';D.g.style.top=D.y-D.dy+'px';
+ const z=document.elementFromPoint(D.x,D.y)?.closest('[data-zone]');$$('.over').forEach(e=>e.classList.remove('over'));if(!z){D.to=null;return}
+ const list=z.querySelector('.list');list.classList.add('over');D.to=list;
+ const y=D.y-list.getBoundingClientRect().top,next=[...list.querySelectorAll('.tk:not(.src)')].find(e=>y<e.offsetTop+(D.gap.parentNode==list&&D.gap.offsetTop<e.offsetTop?-D.gap.offsetHeight/2+e.offsetHeight/2:e.offsetHeight/2))||null;
+ const cur=D.gap.parentNode==list&&(()=>{let n=D.gap.nextElementSibling;while(n&&!n.matches('.tk:not(.src)'))n=n.nextElementSibling;return n})();
+ if(D.gap.parentNode!=list||cur!=next)flip(()=>next?next.before(D.gap):list.append(D.gap),'.tk:not(.src):not(.ghost)')};
+const stop=ok=>{clearTimeout(P?.t);P=null;if(!D)return;const{el,g,gap,to,t}=D,k=to?.dataset.list;clearInterval(t);const i=k?[...to.children].filter(e=>e==gap||e.matches('.tk:not(.src)')).indexOf(gap):-1,id=+el.dataset.id,[k0,i0]=find(id);
+ g.remove();gap.remove();el.classList.remove('src');$$('.over').forEach(e=>e.classList.remove('over'));document.documentElement.classList.remove('drag');D=null;skip=true;setTimeout(()=>skip=false,60);
+ if(ok&&k&&k0&&(k!=k0||i!=i0))act(()=>move(id,k,i),k=='done'&&k0!='done'?'Task completed':'');else draw()};
+$('board').addEventListener('pointerdown',e=>{const el=e.target.closest('.tk');if(!el||e.button||D)return;P={el,x:e.clientX,y:e.clientY,touch:e.pointerType!='mouse',id:e.pointerId};if(P.touch)P.t=setTimeout(()=>{if(P){start();navigator.vibrate?.(10)}},260)});
+addEventListener('pointermove',e=>{if(D){D.x=e.clientX;D.y=e.clientY;place();return}if(!P||e.pointerId!=P.id)return;const far=Math.hypot(e.clientX-P.x,e.clientY-P.y);if(P.touch){if(far>9){clearTimeout(P.t);P=null}}else if(far>5){start();if(D){D.x=e.clientX;D.y=e.clientY;place()}}});
+addEventListener('pointerup',()=>stop(true));addEventListener('pointercancel',()=>stop(false));
+addEventListener('touchmove',e=>{if(D&&e.cancelable)e.preventDefault()},{passive:false});
+addEventListener('contextmenu',e=>{if(D||P?.touch)e.preventDefault()});
+addEventListener('keydown',e=>{if(e.key=='Escape'&&D)stop(false);if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()=='z'&&!e.target.closest('input,textarea')){e.preventDefault();undo()}});
+$('board').addEventListener('click',e=>{const b=e.target.closest('.tk');if(b&&!skip)open(+b.dataset.id)});
+
+let cur;
+const open=id=>{const[k,i,c]=find(id);if(!c)return;cur=id;
+ $('dlg').innerHTML=`<h2 id="dt">${esc(c.name)}</h2><p>${esc(c.act)}</p><dl><div><dt>Work type</dt><dd>${T[c.type][0]}</dd></div><div><dt>Work estimate</dt><dd>${T[c.type][1]?T[c.type][1]+' h':'Not set'}</dd></div><div><dt>Requester</dt><dd>${esc(c.who)}</dd></div><div><dt>Fixed due date</dt><dd>${c.due?day(c.due):'None'}</dd></div><div><dt>Came in</dt><dd>${day(c.at)}, ${hrs(c)}${c.end?' to complete':' ago'}</dd></div><div><dt>Now in</dt><dd>${NAME[k]}${k=='queue'?`, number ${i+1}`:''}</dd></div></dl><p class="m">Move to</p><div class="acts">${k=='queue'?`${i?'<button data-mv="up">Up</button>':''}${i<S.l.queue.length-1?'<button data-mv="down">Down</button>':''}`:''}${Object.entries(NAME).filter(([x])=>x!=k).map(([x,n])=>`<button data-mv="${x}">${n}</button>`).join('')}</div><div class="acts b"><button data-mv="del">Delete</button><button class="go" data-mv="close">Close</button></div>`;
+ if(!$('dlg').open)$('dlg').showModal()};
+$('dlg').onclick=e=>{const D=$('dlg'),v=e.target.dataset.mv;if(e.target==D||v=='close')return D.close();if(!v)return;const[k,i]=find(cur);
+ if(v=='up'||v=='down'){act(()=>move(cur,'queue',i+(v=='up'?-1:1)));return open(cur)}
+ D.close();if(v=='del')act(()=>S.l[k].splice(i,1),'Card deleted');else act(()=>move(cur,v,v=='done'||v=='triage'?0:S.l[v].length),'Moved to '+NAME[v])};
+$('form').onsubmit=e=>{e.preventDefault();const n=$('f-name').value.trim(),w=$('f-who').value.trim();if(!n||!w)return;
+ act(()=>S.l.triage.unshift({id:S.id++,name:n,type:$('f-type').value,who:w,act:$('f-act').value.trim(),at:Date.now(),due:$('f-due').value}),'Request is in Triage');for(const i of['f-name','f-act','f-due'])$(i).value=''};
+$('undo').onclick=undo;
+$('f-type').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+$('people').innerHTML=who.map(w=>`<option>${w}</option>`).join('');
+
+const small=matchMedia('(max-width:719px)');let shut=innerWidth<1180;try{const v=localStorage.getItem('swim-lane-side');if(v&&!small.matches)shut=v=='1'}catch(e){}
+const side=v=>{shut=v;$('app').classList.toggle('shut',v);$('side').setAttribute('aria-expanded',!v)};side(shut);
+$('side').onclick=()=>{side(!shut);if(!small.matches)try{localStorage.setItem('swim-lane-side',shut?'1':'0')}catch(e){}};
+const V={'swim-lane':'Swim lane',reporting:'Reporting',configuration:'Configuration'};
+const route=()=>{const h=location.hash.slice(1),v=V[h]?h:'swim-lane';$('view').hidden=v!='swim-lane';$('soon').hidden=v=='swim-lane';$('soon').firstElementChild.textContent=V[v];$$('nav a').forEach(a=>a.hash=='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(small.matches)side(true)};
+addEventListener('hashchange',route);route();$('gear').onclick=()=>location.hash='configuration';
+draw();setInterval(()=>{if(!D)$$('[data-h]').forEach(e=>{const c=find(+e.dataset.h)[2];if(c)e.textContent=hrs(c)})},30000);
+}</script></body></html>

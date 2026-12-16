@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Work intake board</title>
+<meta name="claude:search" content="A clickable manager view for work intake, modeled on air traffic control flight strips. Requests enter through a fixed form, pass a gate, and become thin strips in one hot-to-cold lane. Pods pull from the top. A large readout shows the days of ready work against a minimum. Steel, black and red control-room look. Also called a pull queue, kanban lane, task triage board or capacity board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#24292e);--ink:light-dark(#101214,#eef1f3);--mut:light-dark(#47515a,#aab4bc);--line:light-dark(#a3aeb7,#434d55);--red:light-dark(#e8251a,#f2473c);--soft:light-dark(#e7ebee,#1d2125);--tight:"Inter Tight",Inter,system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font:600 20px/1.15 var(--tight)}
+small,.m{font-size:13px;color:var(--mut)}
+button,input,select,textarea{font:500 16px/1.2 Inter,system-ui,sans-serif;color:inherit;border-radius:3px}
+button{min-height:44px;padding:0 14px;border:1px solid var(--ink);background:none;cursor:pointer}
+button.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--line);background:var(--panel)}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;margin:0;accent-color:var(--red);flex:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1560px;margin:auto;padding-inline:max(16px,1.6vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:#0d0f11;color:#f4f6f7;padding-block:18px 20px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr) auto;gap:14px 36px;align-items:center}
+h1{font:600 32px/1.05 var(--tight)}header .m{color:#b3bcc4}
+#read{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 20px;align-items:center}
+#read b{font:700 68px/.9 var(--tight);letter-spacing:-.02em}
+#read.low b{color:#ff5a4f}
+.gauge{position:relative;height:20px;background:#30363c;margin-bottom:24px}
+.gauge i{position:absolute;inset:0 auto 0 0;background:#f4f6f7;transition:width .4s}.low .gauge i{background:#ff5a4f}
+.gauge u{position:absolute;top:-5px;height:30px;width:3px;background:#fff;outline:2px solid #0d0f11}
+.gauge s{position:absolute;top:26px;font-size:13px;text-decoration:none;white-space:nowrap;color:#d5dbe0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}header button{border-color:#7d8891}header button.go{background:#f4f6f7;color:#0d0f11;border-color:#f4f6f7}
+@media(max-width:1099px){header .wrap{grid-template-columns:minmax(0,1fr) auto}#read{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){header .wrap{grid-template-columns:minmax(0,1fr)}#read{grid-row:auto}#read b{font-size:54px}}
+</style>
+<header><div class="wrap">
+ <div><h1>Marketing lane</h1><p class="m" id="date"></p></div>
+ <div id="read" aria-live="polite"></div>
+ <div class="acts"><button class="go" id="next">Next day</button><button id="undo">Undo</button><button id="reset">Reset</button></div>
+</div></header>
+
+<style>
+#board{display:grid;gap:18px;padding-block:20px 28px;grid-template-areas:"queue queue" "gate pods" "form out";grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.q{grid-area:queue}.g{grid-area:gate}.f{grid-area:form}.p{grid-area:pods}.o{grid-area:out}
+.hd{margin-bottom:12px}.hd p{font-size:13px;color:var(--mut);margin-top:3px}
+@media(min-width:1180px){#board{grid-template-areas:"out pods queue gate form";grid-template-columns:minmax(0,.72fr) minmax(0,1.05fr) minmax(0,1.85fr) minmax(0,1.05fr) minmax(0,1.1fr);gap:26px}
+ #board section{position:relative}.p .hd::before,.q .hd::before,.g .hd::before,.f .hd::before{content:"";position:absolute;left:-21px;top:6px;border:7px solid transparent;border-right:10px solid var(--red);border-left:0}
+ .q{border-left:2px dashed var(--mut);padding-left:24px}.q .hd::before{left:-8px!important}.hd{min-height:62px}}
+@media(max-width:600px){#board{grid-template-areas:"queue" "gate" "pods" "form" "out";grid-template-columns:minmax(0,1fr);gap:30px}}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) 68px 68px 44px;width:100%;min-height:54px;margin-bottom:5px;padding:0;background:var(--panel);border:1px solid var(--ink);text-align:left;border-radius:2px;line-height:1.25}
+.strip>span{padding:7px 10px;border-right:1px solid var(--ink);display:flex;flex-direction:column;justify-content:center}
+.strip>span:last-child{border:0;align-items:center;padding:0}
+.strip b{font:600 16px/1.15 var(--tight);overflow-wrap:break-word}.strip small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip .heat{align-items:center;font:700 19px/1 var(--tight);padding:0}
+.strip.cock{margin-left:-14px;width:calc(100% - 4px)}
+.strip:hover{outline:2px solid var(--ink)}
+.end{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);padding:2px 0 7px}.end b{color:var(--ink)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:12px;margin-bottom:8px}
+.box h3{font:600 16px/1.25 var(--tight)}.box .row{display:flex;gap:8px;margin-top:8px}.box .row button{flex:1;padding:0 8px}
+.box select{margin-top:8px}.open{border:2px dashed var(--red);background:none}
+.bar{display:flex;gap:2px;margin:9px 0 5px}.bar i{height:9px;background:var(--soft);position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}.bar i u{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.empty{border:2px dashed var(--line);padding:22px 14px;color:var(--mut)}
+.link{all:unset;cursor:pointer;font:600 16px/1.25 var(--tight);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.link:focus-visible{outline:3px solid var(--red)}
+form label{display:block;font-size:13px;font-weight:500;margin-bottom:10px}form label>input:not([type=checkbox]),form label>select,form label>textarea{margin-top:4px}
+label.ck{display:flex;gap:10px;align-items:center;min-height:44px;font-size:14px;margin:0}
+.done{border-top:1px solid var(--line);padding:9px 0}.done b{font:600 15px/1.25 var(--tight);display:block}
+.big{font:700 34px/1 var(--tight)}
+</style>
+<main class="wrap">
+<div id="board">
+ <section class="q"><div class="hd"><h2>Queue</h2><p id="qsum"></p></div>
+  <div class="end"><b>Hot</b><span>Name, hours, heat</span></div><div id="lane"></div><div class="end"><b>Cold</b><span>Offset strips hold an urgent token</span></div></section>
+ <section class="g"><div class="hd"><h2>Gate</h2><p>Each card needs a known work type before it can enter the queue.</p></div><div id="gate"></div></section>
+ <section class="f"><div class="hd"><h2>Demand</h2><p>No form, no work.</p></div>
+  <form id="form" class="box">
+   <label>Task name<input id="f-name" required maxlength="70" placeholder="Update the careers page"></label>
+   <label>Work type<select id="f-type"></select></label>
+   <label>Requester<input id="f-who" required list="people" maxlength="30"><datalist id="people"></datalist></label>
+   <label>Action needed<textarea id="f-act" rows="3" required maxlength="400"></textarea></label>
+   <label>Due date, only if it is fixed<input id="f-due" type="date"></label>
+   <label class="ck"><input type="checkbox" id="f-tok"><span id="f-tokl">Use an urgent token</span></label>
+   <button class="go" style="width:100%;margin-top:6px">Submit request</button>
+   <p class="m" id="f-msg" role="status" style="margin-top:8px"></p>
+  </form></section>
+ <section class="p"><div class="hd"><h2>Supply</h2><p id="psum"></p></div><div id="pods"></div></section>
+ <section class="o"><div class="hd"><h2>Output</h2><p>Planned and actual hours</p></div><div id="out"></div></section>
+</div>
+</main>
+
+<style>
+.low2{background:var(--soft);border-top:1px solid var(--line);padding-block:26px 34px}
+.low2 .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 40px;align-items:start}
+@media(max-width:1179px){.low2 .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}.pol{grid-column:1/-1}}
+@media(max-width:600px){.low2 .wrap{grid-template-columns:minmax(0,1fr)}.pol{grid-column:auto}}
+#load{position:relative;display:flex;align-items:flex-end;gap:3px;height:clamp(150px,22vw,330px);margin:18px 0 6px;border-bottom:2px solid var(--ink)}
+#load i{flex:1;background:var(--ink)}#load i.lo{background:var(--red)}
+#load u{position:absolute;left:0;right:0;border-top:2px dashed var(--mut);text-decoration:none}#load u span{position:absolute;right:0;bottom:3px;font-size:13px;color:var(--mut)}
+.ty{margin-top:12px}.ty div{display:flex;justify-content:space-between;gap:10px;font-size:14px}.ty i{display:block;height:10px;background:var(--ink);margin-top:4px;min-width:2px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 22px;margin:12px 0 4px}
+.nums label{display:grid;grid-template-columns:minmax(0,1fr) 78px;gap:10px;align-items:center;font-size:14px}
+#bal{border-top:2px solid var(--ink);margin-top:12px;padding-top:10px}
+dialog{border:2px solid var(--ink);border-radius:3px;background:var(--panel);color:var(--ink);width:min(620px,calc(100vw - 24px));padding:0;max-height:88vh}
+dialog::backdrop{background:#0d0f11aa}.dh{display:flex;gap:14px;align-items:stretch;border-bottom:1px solid var(--ink)}.dh h2{flex:1;padding:16px;font-size:24px}.dh b{font:700 26px/1 var(--tight);display:grid;place-items:center;width:92px;border-left:1px solid var(--ink)}
+.db{padding:16px;display:grid;gap:14px}.db dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:0}.db dt{font-size:13px;color:var(--mut)}.db dd{margin:0;font-weight:600}
+.step{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:3px 0}.step span{height:12px;position:relative;background:var(--soft)}.step span i{position:absolute;inset-block:0;background:var(--ink)}
+</style>
+<div class="low2"><div class="wrap">
+ <section><h2>Team load per working day</h2><div id="load"></div><p class="m" id="lsum"></p></section>
+ <section><h2>Cost forecast for the queue</h2><p class="m" id="csum" style="margin-top:3px"></p><div id="types"></div></section>
+ <section class="pol"><h2>Policy</h2><div class="nums" id="nums"></div>
+  <label class="ck"><input type="checkbox" id="p-auto">Pods pull the next card automatically</label>
+  <label class="ck"><input type="checkbox" id="p-known">Known work types skip the gate</label>
+  <label class="ck"><input type="checkbox" id="p-sim">Add sample requests each day</label>
+  <p id="bal"></p></section>
+ <p class="m" style="grid-column:1/-1">All people, tasks, hours and costs are samples. All days are working days. Your changes stay in this browser only.</p>
+</div></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={landing:{n:'Landing page',h:32,s:[['Brief',.15],['Copy',.25],['Design',.25],['Build',.25],['Review',.1]]},
+email:{n:'Email campaign',h:16,s:[['Brief',.15],['Copy',.35],['Build',.3],['Test',.2]]},
+report:{n:'Report',h:10,s:[['Data',.4],['Analysis',.4],['Review',.2]]},
+flow:{n:'CRM workflow',h:14,s:[['Map',.25],['Build',.45],['Test',.3]]},
+article:{n:'Article',h:18,s:[['Interview',.2],['Draft',.45],['Edit',.2],['Publish',.15]]},
+ads:{n:'Ad set',h:24,s:[['Brief',.15],['Copy',.2],['Design',.45],['Launch',.2]]}};
+const words={landing:/page|site|web|form|logo/i,email:/email|newsletter|sequence|nurture/i,report:/report|why|data|how many|numbers|drop/i,flow:/workflow|contact|crm|hubspot|lead|route|automat/i,article:/article|blog|case study|story|post/i,ads:/\bad\b|ads|banner|booth|creative|poster/i};
+const guess=t=>Object.keys(words).find(k=>words[k].test(t))||'';
+const P0={load:85,min:5,head:10,tok:2,full:20,sme:12,quota:2,rate:70,auto:true,known:true,sim:true};
+const PN=[['load','Target load, %',10,100],['min','Minimum ready work, days',0,60],['head','Token head start, days',0,60],['tok','Tokens per person per month',0,20],['full','Days to 100% heat',1,120],['sme','Subject experts',0,500],['quota','Cards per expert per month',0,30],['rate','Internal cost per hour, $',0,500]];
+const who=['Priya, Sales','Marcus, Delivery','Elena, Design','Tom, Finance','Aisha, People','Jonas, Support'];
+const pool=[['Update the careers page','landing','Add three open roles and a new photo.'],['Event invitation emails','email','Two emails and one reminder.'],['Monthly channel report','report','Compare this month with last month.'],['Assign leads by region','flow','Send each new lead to the correct owner.'],['Interview with the support lead','article','Show how the team solves hard tickets.'],['Spring ad set','ads','Four sizes, two messages.'],['Something for the partner summit','other','We need a one-page summary for visitors.'],['Win-back emails','email','Write to clients with no activity in 90 days.'],['Form error on mobile','flow','Contacts are created two times.'],['Service page for audits','landing','We sell audits but have no page.'],['Which blog posts bring demos?','other','Show the top ten posts.'],['Client story: retail','article','The client approved an interview.']];
+const C=(id,name,type,w,sub,x={})=>({id,name,type,who:w,sub,act:'',tok:false,due:null,f:1,...x});
+const seed=()=>{const d=new Date();d.setHours(12,0,0,0);while(d.getDay()%6==0)d.setDate(d.getDate()+1);return{base:d.getTime(),day:0,id:100,acc:0,pi:0,pol:{...P0},
+lane:[C(1,'Webinar follow-up emails','email',who[0],-8,{tok:true,f:1.1,act:'Send three emails to the people who attended. Include the recording and one offer.'}),C(2,'Quarterly pipeline report','report',who[3],-3,{due:5,f:.9,act:'Show new pipeline by source for the board meeting.'}),C(3,'Rebuild the pricing page','landing',who[0],-15,{f:1.2,act:'Show the three plans and answer the five most common questions.'}),C(4,'Remove duplicate contacts','flow',who[5],-10,{act:'Merge the contacts that have the same email address.'}),C(5,'Case study: logistics client','article',who[1],-7,{f:1.15,act:'Interview the client and write 900 words.'}),C(6,'Route demo requests to sales','flow',who[0],-4,{f:.85,act:'Assign each demo request in less than five minutes.'}),C(7,'January newsletter','email',who[4],-1,{act:'Use the three newest articles.'})],
+gate:[C(8,'Make the trade show booth look better','other',who[2],-2,{act:'The banner is old and the colours are wrong.'}),C(9,'Why do demo leads drop in week two?','other',who[1],-1,{act:'Find the step where leads stop.'}),C(10,'Partner logos on the site','other',who[0],0,{act:'We have six new partners.'})],
+pods:[{n:'Pod A',k:2,c:C(11,'Audit offer landing page','landing',who[1],-14,{done:20,st:-1,f:1.1,act:'Build one page for the audit offer.'})},{n:'Pod B',k:1,c:C(12,'Article on CRM clean-up','article',who[2],-12,{done:5,st:-1,act:'Write for operations leads.'})},{n:'Pod C',k:1,c:null}],
+out:[{n:'Retargeting ad set',t:'ads',e:24,a:27,d:-1},{n:'Lost deals report',t:'report',e:10,a:8.5,d:-2},{n:'Onboarding emails',t:'email',e:16,a:15,d:-4}],
+loads:[.85,.85,.82,.85,.85,.79,.85,.85,.74,.52,.31,.28,.4,.83,.85,.85,.85,.8,.85,.64]}};
+const KEY='intake-board-1';let S,H=[];try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.pol||!S.lane)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const act=fn=>{H.push(JSON.stringify(S));if(H.length>60)H.shift();fn();draw()};
+const dt=n=>{const d=new Date(S.base),s=n<0?-1:1;let k=Math.abs(Math.round(n));while(k){d.setDate(d.getDate()+s);if(d.getDay()%6)k--}return d};
+const fd=n=>dt(n).toLocaleDateString('en-CA',{weekday:'short',day:'numeric',month:'short'});
+const iso=n=>{const d=dt(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const toDay=v=>{const[y,m,q]=v.split('-').map(Number),t=new Date(y,m-1,q,12),d=new Date(S.base);let n=0;if(t<=d)return 0;while(d<t&&n<2000){d.setDate(d.getDate()+1);if(d.getDay()%6)n++}return n};
+const hrs=c=>T[c.type]?.h||0,people=()=>S.pods.reduce((a,p)=>a+p.k,0),cap=()=>Math.max(.1,people()*8*S.pol.load/100),podCap=p=>p.k*8*S.pol.load/100;
+const need=c=>Math.ceil(hrs(c)/(cap()/S.pods.length));
+const score=c=>{let s=S.day-c.sub+(c.tok?S.pol.head:0);if(c.due!=null)s=Math.max(s,S.pol.full-(c.due-need(c)-S.day));return s};
+const heat=c=>Math.max(0,Math.min(100,Math.round(score(c)/S.pol.full*100)));
+const sort=()=>S.lane.sort((a,b)=>score(b)-score(a)||a.sub-b.sub||a.id-b.id);
+const left=w=>{const all=[...S.lane,...S.gate,...S.pods.map(p=>p.c).filter(Boolean),...S.out].filter(c=>c.tok&&c.who.toLowerCase()==w.trim().toLowerCase()&&S.day-c.sub<21).length;return Math.max(0,S.pol.tok-all)};
+const hs=h=>`background:color-mix(in oklab,var(--red) ${h}%,var(--panel));color:${h>84?'#fff':'var(--ink)'}`;
+const pull=p=>{sort();const c=S.lane.shift();if(c)p.c={...c,done:0,st:S.day}};
+const enter=c=>{if(c.type!='other'&&S.pol.known)S.lane.push(c);else S.gate.push(c)};
+const step=()=>{let w=0;for(const p of S.pods){let k=podCap(p);while(k>.01){if(!p.c){if(S.pol.auto&&S.lane.length)pull(p);else break}
+ const r=hrs(p.c)*p.c.f-p.c.done,x=Math.min(k,r);p.c.done+=x;k-=x;w+=x;if(p.c.done>=hrs(p.c)*p.c.f-.01){S.out.unshift({n:p.c.name,t:p.c.type,e:hrs(p.c),a:Math.round(p.c.done*2)/2,d:S.day,who:p.c.who,tok:p.c.tok,sub:p.c.sub});p.c=null}}}
+ S.loads.push(w/(people()*8));S.loads=S.loads.slice(-20);S.day++;
+ if(S.pol.sim){S.acc+=S.pol.sme*S.pol.quota/21;while(S.acc>=1){S.acc--;const i=S.pi++,q=pool[i%pool.length];enter(C(S.id++,q[0],q[1],who[(i*5+1)%6],S.day,{act:q[2],f:[1,1.2,.9,1.1,.85][i%5]}))}}};
+const plan=(c,start,days)=>{let a=0;return T[c.type].s.map(([n,x])=>{const b=a;a+=x;return{n,a:b,b:a,end:start+Math.max(0,Math.ceil(a*days-.001)-1)}})};
+const draw=()=>{const old={};document.querySelectorAll('.strip').forEach(e=>old[e.id]=e.getBoundingClientRect().top);const foc=document.activeElement?.id;sort();
+ const L=S.lane,h=L.reduce((a,c)=>a+hrs(c),0),r=h/cap(),m=S.pol.min,low=r<m,max=Math.max(m*2,r,1);
+ $('date').textContent=`Manager view, ${fd(S.day)}`;$('undo').disabled=!H.length;
+ $('read').className=low?'low':'';
+ $('read').innerHTML=`<b>${r.toFixed(1)}</b><div><div class="gauge"><i style="width:${r/max*100}%"></i><u style="left:${m/max*100}%"></u><s style="left:calc(${m/max*100}% + 8px)">Minimum ${m}</s></div></div><p style="grid-column:1/-1"><strong>days of ready work.</strong> ${low?`Add about ${Math.ceil((m-r)*cap())} h to reach the minimum.`:'The queue is above the minimum.'} ${L.length?`With no new cards, the queue is empty on ${fd(S.day+Math.ceil(r))}.`:'The queue is empty now.'}</p>`;
+ $('qsum').textContent=`${L.length} cards, ${h} h. Cards get hotter each day, so each card reaches the top.`;
+ $('lane').innerHTML=L.map(c=>{const p=heat(c);return`<button class="strip${c.tok?' cock':''}" id="s${c.id}" data-open="${c.id}" aria-label="${esc(c.name)}, ${hrs(c)} hours, heat ${p} percent. Open details"><span><b>${esc(c.name)}</b><small>${T[c.type].n}, ${esc(c.who)}${c.due!=null?`, due ${fd(c.due)}`:''}</small></span><span><b>${hrs(c)} h</b><small>day ${S.day-c.sub}</small></span><span class="heat" style="${hs(p)}">${p}%</span><span><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 4H2v12h12v-6M8 10l8-8M11 2h5v5"/></svg></span></button>`}).join('')||'<div class="empty">No ready work. Accept a card at the gate, or submit a request.</div>';
+ $('gate').innerHTML=S.gate.map(c=>{const t=c.pick??(c.type!='other'?c.type:guess(c.name+' '+c.act));return`<div class="box"><h3>${esc(c.name)}</h3><p class="m">${esc(c.who)}${c.tok?', urgent token':''}. ${esc(c.act)}</p><select id="g${c.id}" data-pick="${c.id}" aria-label="Work type for ${esc(c.name)}"><option value="">Select a work type</option>${Object.entries(T).map(([k,v])=>`<option value="${k}"${k==t?' selected':''}>${v.n}, ${v.h} h</option>`).join('')}</select><div class="row"><button class="go" id="a${c.id}" data-acc="${c.id}"${t?'':' disabled'}>Accept</button><button id="d${c.id}" data-dec="${c.id}">Decline</button></div></div>`}).join('')||'<div class="empty">No cards wait for a decision.</div>';
+ $('psum').textContent=`${people()} people, ${Math.round(cap())} h each day at ${S.pol.load}% load`;
+ $('pods').innerHTML=S.pods.map((p,i)=>{const c=p.c;if(!c)return`<div class="box open"><h3>${p.n} is open</h3><p class="m">${p.k} ${p.k>1?'people':'person'}</p><div class="row"><button class="go" id="pull${i}" data-pull="${i}"${L.length?'':' disabled'}>Pull next card</button></div></div>`;
+  const q=Math.min(.99,c.done/hrs(c));let a=0,now='';const b=T[c.type].s.map(([n,x])=>{const f=Math.max(0,Math.min(1,(q-a)/x));if(!now&&q<a+x)now=n;a+=x;return`<i style="flex:${x}"><u style="width:${f*100}%"></u></i>`}).join('');
+  return`<div class="box"><p class="m">${p.n}, ${p.k} ${p.k>1?'people':'person'}</p><button class="link" id="w${i}" data-open="${c.id}">${esc(c.name)}</button><div class="bar">${b}</div><p class="m">${now}. ${Math.round(c.done)} of ${hrs(c)} h. Ready about ${fd(S.day+Math.max(0,Math.ceil((hrs(c)-c.done)/podCap(p))-1))}.</p></div>`}).join('');
+ $('out').innerHTML=S.out.slice(0,7).map(o=>`<div class="done"><b>${esc(o.n)}</b><small>${o.e} h planned, ${o.a} h actual. ${fd(o.d)}</small></div>`).join('')+(S.out.length>7?`<p class="m">And ${S.out.length-7} more</p>`:'');
+ $('load').innerHTML=S.loads.map(x=>`<i class="${x<S.pol.load/100-.2?'lo':''}" style="height:${x*100}%" title="${Math.round(x*100)}%"></i>`).join('')+`<u style="bottom:${S.pol.load}%"><span>Target ${S.pol.load}%</span></u>`;
+ const av=S.loads.reduce((a,b)=>a+b,0)/S.loads.length,gap=S.loads.reduce((a,x)=>a+Math.max(0,S.pol.load/100-x),0)*people()*8;
+ $('lsum').textContent=`Average ${Math.round(av*100)}% for the last ${S.loads.length} days. The team had about ${Math.round(gap)} open hours below the target.`;
+ $('csum').textContent=`$${(h*S.pol.rate).toLocaleString('en-CA')} for ${h} h of ready work`;
+ const by=Object.entries(T).map(([k,t])=>{const n=L.filter(c=>c.type==k).length,o=S.out.filter(x=>x.t==k);return{t,n,h:n*t.h,e:o.length?Math.round((o.reduce((a,x)=>a+x.a,0)/o.reduce((a,x)=>a+x.e,0)-1)*100):null}}).sort((a,b)=>b.h-a.h),mx=Math.max(1,...by.map(b=>b.h));
+ $('types').innerHTML=by.map(b=>`<div class="ty"><div><span><strong>${b.t.n}</strong> ${b.n} ${b.n==1?'card':'cards'}</span><span>${b.h} h, $${(b.h*S.pol.rate).toLocaleString('en-CA')}</span></div><i style="width:${b.h/mx*100}%"></i><small>${b.e==null?'No finished cards':b.e==0?'Actual hours agree with the plan':`Actual hours are ${Math.abs(b.e)}% ${b.e>0?'above':'below'} the plan`}</small></div>`).join('');
+ const avg=Object.values(T).reduce((a,t)=>a+t.h,0)/6,n=S.pol.sme*S.pol.quota,D=Math.round(n*avg),K=Math.round(cap()*21);
+ $('bal').innerHTML=`<strong>Demand ${D} h, capacity ${K} h each month.</strong> ${D>K*1.1?'The queue will grow. Decrease the quota.':D<K*.9?`The queue will shrink. About ${Math.ceil((K-D)/avg)} more cards each month keep it level.`:'These are in balance.'}`;
+ tok();save();
+ if(foc&&document.activeElement?.id!=foc)$(foc)?.focus({preventScroll:true});
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.strip').forEach(e=>{const t=e.getBoundingClientRect().top,o=old[e.id];if(o==null&&Object.keys(old).length)e.animate([{transform:'translateX(40px)',opacity:0},{}],{duration:300,easing:'ease-out'});else if(o!=null&&o!=t)e.animate([{transform:`translateY(${o-t}px)`},{}],{duration:300,easing:'ease-out'})})};
+const tok=()=>{const w=$('f-who').value,n=w.trim()?left(w):S.pol.tok;$('f-tokl').textContent=`Use an urgent token (${n} of ${S.pol.tok} left)`;$('f-tok').disabled=!n;if(!n)$('f-tok').checked=false};
+let cur=null;
+const open=id=>{const c=[...S.lane,...S.pods.map(p=>p.c).filter(Boolean)].find(x=>x.id==id);if(!c)return;cur=c;const i=S.lane.indexOf(c),p=S.pods.find(p=>p.c==c),inq=i>=0;
+ const before=S.lane.slice(0,Math.max(0,i)).reduce((a,x)=>a+hrs(x),0),st=inq?S.day+Math.floor(before/cap()):c.st,days=Math.max(1,inq?need(c):Math.ceil(hrs(c)/podCap(p))),pl=plan(c,st,days),x=heat(c);
+ cur.json=JSON.stringify({name:c.name,work_type:c.type,requester:c.who,action:c.act,estimate_hours:hrs(c),heat_percent:x,urgent_token:c.tok,due:c.due!=null?iso(c.due):null,pod:p?p.n:null,tasks:pl.map(s=>({name:s.n,hours:Math.round((s.b-s.a)*hrs(c)*10)/10,due:iso(s.end)}))},null,2);
+ const why=[`${S.day-c.sub} days since the request`];if(c.tok)why.push(`${S.pol.head} days from the token`);if(c.due!=null)why.push('a fixed due date');
+ $('dlg').innerHTML=`<div class="dh"><h2 id="dt">${esc(c.name)}</h2>${inq?`<b style="${hs(x)}">${x}%</b>`:''}</div><div class="db"><p>${esc(c.act)||'No action text.'}</p><dl><div><dt>Work type</dt><dd>${T[c.type].n}</dd></div><div><dt>Requester</dt><dd>${esc(c.who)}</dd></div><div><dt>Estimate</dt><dd>${hrs(c)} h, $${(hrs(c)*S.pol.rate).toLocaleString('en-CA')}</dd></div><div><dt>${inq?'Position':'Pod'}</dt><dd>${inq?`${i+1} of ${S.lane.length}`:p.n}</dd></div>${c.due!=null?`<div><dt>Due</dt><dd>${fd(c.due)}</dd></div>`:''}</dl>${inq?`<p class="m">Heat comes from ${why.join(', ')}.</p>`:''}<div><strong>Work schedule${inq?', if it starts about '+fd(st):''}</strong>${pl.map(s=>`<div class="step">${s.n}<span><i style="left:${s.a*100}%;width:${(s.b-s.a)*100}%"></i></span>${fd(s.end)}</div>`).join('')}</div><div class="acts">${inq?`<button id="dk">${c.tok?'Remove the token':'Add a token'}</button><button id="dg">Send back to the gate</button><button id="dx">Decline</button>`:''}<button id="dj">Copy JSON for n8n</button><button class="go" id="dc">Close</button></div></div>`;
+ if(!$('dlg').open)$('dlg').showModal()};
+$('dlg').onclick=e=>{const b=e.target.id,c=cur,D=$('dlg');if(e.target==D||b=='dc')return D.close();
+ const out=()=>S.lane=S.lane.filter(x=>x.id!=c.id);
+ if(b=='dk'){const id=c.id,j=c.json;delete c.json;act(()=>{c.tok=!c.tok});open(id)}
+ if(b=='dg'){delete c.json;act(()=>{out();S.gate.push({...c,pick:c.type})});D.close()}
+ if(b=='dx'){act(out);D.close()}
+ if(b=='dj')navigator.clipboard.writeText(c.json).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')};
+$('board').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.open)open(+d.open);
+ if(d.pull)act(()=>pull(S.pods[+d.pull]));
+ if(d.acc)act(()=>{const c=S.gate.find(x=>x.id==d.acc);c.type=$('g'+c.id).value;delete c.pick;S.gate=S.gate.filter(x=>x!=c);S.lane.push(c)});
+ if(d.dec)act(()=>S.gate=S.gate.filter(x=>x.id!=d.dec))};
+$('gate').onchange=e=>{const c=S.gate.find(x=>x.id==e.target.dataset.pick);if(c){c.pick=e.target.value;draw()}};
+$('form').onsubmit=e=>{e.preventDefault();const k=$('f-type').value,n=$('f-name').value.trim(),w=$('f-who').value.trim();if(!n||!w)return;const direct=k!='other'&&S.pol.known,id=S.id;
+ act(()=>enter(C(S.id++,n,k,w,S.day,{act:$('f-act').value.trim(),tok:$('f-tok').checked,due:$('f-due').value?toDay($('f-due').value):null})));
+ const at=S.lane.findIndex(c=>c.id==id)+1;$('f-msg').textContent=direct?`The card is in the queue at position ${at} of ${S.lane.length}.`:'The card is at the gate.';
+ for(const i of['f-name','f-act','f-due'])$(i).value='';$('f-tok').checked=false;tok()};
+$('f-who').oninput=tok;
+$('next').onclick=()=>act(step);
+$('undo').onclick=()=>{if(H.length){S=JSON.parse(H.pop());pol();draw()}};
+$('reset').onclick=()=>{act(()=>S=seed());pol()};
+$('f-type').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}, ${v.h} h</option>`).join('')+'<option value="other">Something else</option>';
+$('people').innerHTML=who.map(w=>`<option>${w}</option>`).join('');
+$('nums').innerHTML=PN.map(([k,l,a,b])=>`<label for="p-${k}">${l}<input type="number" id="p-${k}" min="${a}" max="${b}"></label>`).join('');
+const pol=()=>{for(const[k]of PN)$('p-'+k).value=S.pol[k];for(const k of['auto','known','sim'])$('p-'+k).checked=S.pol[k]};
+for(const[k,,a,b]of PN)$('p-'+k).onchange=e=>{const v=Math.min(b,Math.max(a,Number(e.target.value)||a));act(()=>S.pol[k]=v);e.target.value=v};
+for(const k of['auto','known','sim'])$('p-'+k).onchange=e=>act(()=>S.pol[k]=e.target.checked);
+pol();draw();
+}</script></body></html>

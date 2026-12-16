@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Work intake board</title>
+<meta name="claude:search" content="A compact manager board for work intake on one screen. Requests enter through a short form, pass a gate, and become thin strips in one hot-to-cold queue. Pods pull from the top and mark work done. Clean white cards with soft grey text and one bright blue accent. Policy settings open from a small gear. Also called a pull queue, kanban board or task triage board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(linear-gradient(160deg,#f1f5fc,#e6edfa 55%,#f2effa),linear-gradient(160deg,#0f1422,#121a2e));--panel:light-dark(#ffffffb8,#1a2236c9);--card:light-dark(#fff,#212b42);--edge:light-dark(#fff,#2b3652);--line:light-dark(#e4e8f0,#303b57);--ink:light-dark(#1d2129,#eef1f8);--mut:light-dark(#626a78,#a0abc0);--blue:light-dark(#0560fd,#2a6cf6);--link:light-dark(#0560fd,#86aeff);--field:light-dark(#f4f6fa,#19213300);--h:32px;--fs:13px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background-color:light-dark(#e9effa,#111829);color:var(--ink);font:400 var(--fs)/1.4 Figtree,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:14px;font-weight:600}h3{font-size:13px;font-weight:600;line-height:1.3}
+.m{font-size:12px;color:var(--mut)}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+button,input,select,textarea{font:500 var(--fs)/1.2 Figtree,system-ui,sans-serif;color:inherit;border-radius:8px}
+button{min-height:var(--h);padding:0 12px;border:0;background:light-dark(#eef1f6,#303c5a);cursor:pointer}button:hover{filter:brightness(.97)}
+button.go{background:var(--blue);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:var(--h);padding:6px 9px;border:1px solid var(--line);background-color:var(--field)}textarea{display:block;resize:vertical}
+input::placeholder{color:var(--mut)}
+input[type=checkbox]{width:16px;height:16px;min-height:0;margin:0;accent-color:var(--blue);flex:none}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+@media(pointer:coarse){:root{--h:44px}input,select,textarea{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+main{min-height:100%;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+#board{flex:1;display:grid;gap:12px;grid-template-columns:minmax(0,.62fr) minmax(0,.95fr) minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"out pods queue gate form"}
+.o{grid-area:out}.p{grid-area:pods}.q{grid-area:queue}.g{grid-area:gate}.f{grid-area:form}
+section{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;box-shadow:0 1px 2px #1b2a4a0a}
+.hd{display:flex;align-items:center;gap:7px;height:24px;margin-bottom:10px}
+.n{font-size:12px;font-weight:600;color:var(--mut);background:light-dark(#e9edf5,#303c5a);border-radius:9px;padding:1px 7px}
+#gear{margin-left:auto;min-height:28px;width:28px;padding:0;display:grid;place-items:center;background:none;color:var(--mut)}
+@media(pointer:coarse){#gear{min-height:44px;width:44px;margin:-10px -10px -10px auto}}
+@media(max-width:1099px){#board{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr) minmax(0,.9fr);grid-template-rows:auto 1fr;grid-template-areas:"pods queue form" "out gate form"}.pick{display:flex;gap:6px;margin-top:8px}.pick select{flex:1.1;margin:0}.pick .row{flex:1;margin:0}}
+@media(max-width:679px){#board{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-template-areas:"queue" "gate" "pods" "form" "out"}.pick{display:block}.pick .row{margin-top:8px}}
+.card,.strip{background:var(--card);border-radius:10px;box-shadow:0 1px 2px #1b2a4a12,0 0 0 1px light-dark(#1b2a4a0a,#ffffff0d)}
+.card{padding:10px;margin-bottom:8px}.pick{margin-top:8px}
+.row{display:flex;gap:6px;margin-top:8px}.row button{flex:1;padding:0 6px}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) 40px 48px 14px;gap:8px;align-items:center;width:100%;min-height:42px;margin-bottom:6px;padding:5px 11px;text-align:left;font-weight:400}
+.strip:hover{filter:none;box-shadow:0 0 0 1.5px var(--blue)}
+.strip strong{font-weight:600;line-height:1.25;overflow-wrap:break-word}.strip .m{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.strip>span:nth-child(2){text-align:right;color:var(--mut)}.strip svg{color:var(--mut)}
+.pill{display:inline-block;font-size:12px;font-weight:600;line-height:1;padding:5px 0;border-radius:10px;text-align:center;min-width:46px}
+.hot{background:light-dark(#ffe6e8,#572532);color:light-dark(#c8202f,#ffaab2)}.warm{background:light-dark(#fff0d9,#4d3a1c);color:light-dark(#925400,#ffcf85)}.cold{background:light-dark(#e6effe,#25386a);color:light-dark(#1657c4,#a9c6ff)}
+.urg{font-size:11px;font-weight:600;color:var(--link);margin-left:6px;white-space:nowrap}
+.end{font-size:12px;color:var(--mut);margin:0 0 5px 2px}
+.free{background:var(--blue);color:#fff;box-shadow:none}.free .m{color:#dbe7ff}.free button{background:#fff;color:#0a3fae;width:100%;margin-top:8px}
+.link{all:unset;cursor:pointer;font-weight:600;line-height:1.3;display:block}.link:hover{color:var(--link)}.link:focus-visible{outline:2px solid var(--link)}
+.empty{color:var(--mut);padding:14px 4px}
+.done{padding:7px 2px;border-top:1px solid var(--line)}.done:first-child{border:0;padding-top:0}
+form label{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-bottom:8px}form label>:is(input:not([type=checkbox]),select,textarea){margin-top:3px;color:var(--ink)}
+label.ck{display:flex;gap:8px;align-items:center;min-height:var(--h);font-size:13px;color:var(--ink);margin:0}
+</style>
+<main>
+<h1 class="vh">Work intake board</h1>
+<div id="board">
+  <section class="o"><div class="hd"><h2>Output</h2></div><div id="out"></div></section>
+  <section class="p"><div class="hd"><h2>Supply</h2></div><div id="pods"></div></section>
+ <section class="q"><div class="hd"><h2>Queue</h2><span class="n" id="qn"></span></div><p class="end">Hot</p><div id="lane"></div><p class="end">Cold</p></section>
+  <section class="g"><div class="hd"><h2>Gate</h2><span class="n" id="gn"></span></div><div id="gate"></div></section>
+  <section class="f"><div class="hd"><h2>Demand</h2><button id="gear" aria-label="Settings" title="Settings"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-2.8 1.2v.1a2 2 0 1 1-4 0V21a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.9l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1A2 2 0 1 1 7 4.200l.1.1A1.7 1.7 0 0 0 10 3.100V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.900 1.200l.1-.1a2 2 0 1 1 2.800 2.800l-.1.1A1.700 1.700 0 0 0 20.900 10H21a2 2 0 1 1 0 4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button></div>
+   <form id="form">
+    <label>Task name<input id="f-name" required maxlength="70"></label>
+    <label>Work type<select id="f-type"></select></label>
+    <label>Requester<input id="f-who" required list="people" maxlength="30"><datalist id="people"></datalist></label>
+    <label>Action needed<textarea id="f-act" rows="3" required maxlength="400"></textarea></label>
+    <label>Fixed due date, if any<input id="f-due" type="date"></label>
+    <label class="ck"><input type="checkbox" id="f-tok"><span id="f-tokl"></span></label>
+    <button class="go" style="width:100%;margin-top:4px">Submit</button>
+   </form></section>
+</div>
+<p class="m">Sample people and tasks. Changes stay in this browser.</p>
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;background:light-dark(#fff,#1a2236);color:var(--ink);width:min(500px,calc(100vw - 24px));max-height:88vh;padding:18px;box-shadow:0 20px 60px #0d1f4a40}
+dialog::backdrop{background:light-dark(#2438663d,#05081099)}dialog h2{font-size:17px;line-height:1.25;flex:1}
+.dh{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+#dlg dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}dt{font-size:12px;color:var(--mut)}dd{margin:0;font-weight:600}
+.step{display:grid;grid-template-columns:66px minmax(0,1fr) 76px;gap:10px;align-items:center;padding:3px 0}.step>span:nth-child(2){height:8px;border-radius:4px;position:relative;background:light-dark(#edf0f6,#2b3652)}.step i{position:absolute;inset-block:0;border-radius:4px;background:var(--blue)}.step>:last-child{text-align:right;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.acts .go{margin-left:auto}
+.set{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:12px;align-items:center;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:#1d2129;color:#fff;border-radius:10px;padding:6px 6px 6px 14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0d1f4a40;max-width:calc(100vw - 24px)}#toast[hidden]{display:none}#toast button{background:#3a404c;color:#fff;min-height:30px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<dialog id="set" aria-labelledby="st"><div class="dh"><h2 id="st">Settings</h2></div><div id="nums"></div>
+ <label class="ck"><input type="checkbox" id="p-auto">When a pod is done, it pulls the next card</label>
+ <label class="ck"><input type="checkbox" id="p-known">Known work types skip the gate</label>
+ <div class="acts"><button class="go" id="sc">Close</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T={landing:{n:'Landing page',h:32,s:[['Brief',.15],['Copy',.25],['Design',.25],['Build',.25],['Review',.1]]},
+email:{n:'Email campaign',h:16,s:[['Brief',.15],['Copy',.35],['Build',.3],['Test',.2]]},
+report:{n:'Report',h:10,s:[['Data',.4],['Analysis',.4],['Review',.2]]},
+flow:{n:'CRM workflow',h:14,s:[['Map',.25],['Build',.45],['Test',.3]]},
+article:{n:'Article',h:18,s:[['Interview',.2],['Draft',.45],['Edit',.2],['Publish',.15]]},
+ads:{n:'Ad set',h:24,s:[['Brief',.15],['Copy',.2],['Design',.45],['Launch',.2]]}};
+const words={landing:/page|site|web|form|logo/i,email:/email|newsletter|sequence|nurture/i,report:/report|why|data|how many|numbers|drop/i,flow:/workflow|contact|crm|hubspot|lead|route|automat/i,article:/article|blog|case study|story|post/i,ads:/\bad\b|ads|banner|booth|creative|poster/i};
+const guess=t=>Object.keys(words).find(k=>words[k].test(t))||'';
+const P0={load:85,head:10,tok:2,full:20,auto:true,known:true};
+const PN=[['load','Target load, %',10,100],['head','Token head start, days',0,60],['tok','Tokens per person per month',0,20],['full','Days to 100% heat',1,120]];
+const who=['Priya, Sales','Marcus, Delivery','Elena, Design','Tom, Finance','Aisha, People','Jonas, Support'];
+const noon=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
+const C=(id,name,type,w,sub,x={})=>({id,name,type,who:w,sub,act:'',tok:false,due:null,...x});
+const seed=()=>{const d=noon();while(d.getDay()%6==0)d.setDate(d.getDate()-1);return{v:2,base:d.getTime(),id:100,pol:{...P0},
+lane:[C(1,'Webinar follow-up emails','email',who[0],-8,{tok:true,act:'Send three emails to the people who attended. Include the recording and one offer.'}),C(2,'Quarterly pipeline report','report',who[3],-3,{due:5,act:'Show new pipeline by source for the board meeting.'}),C(3,'Rebuild the pricing page','landing',who[0],-15,{act:'Show the three plans and answer the five most common questions.'}),C(4,'Remove duplicate contacts','flow',who[5],-10,{act:'Merge the contacts that have the same email address.'}),C(5,'Case study: logistics client','article',who[1],-7,{act:'Interview the client and write 900 words.'}),C(6,'Route demo requests to sales','flow',who[0],-4,{act:'Assign each demo request in less than five minutes.'}),C(7,'January newsletter','email',who[4],-1,{act:'Use the three newest articles.'})],
+gate:[C(8,'Make the trade show booth look better','other',who[2],-2,{act:'The banner is old and the colours are wrong.'}),C(9,'Why do demo leads drop in week two?','other',who[1],-1,{act:'Find the step where leads stop.'}),C(10,'Partner logos on the site','other',who[0],0,{act:'We have six new partners.'})],
+pods:[{n:'Pod A',k:2,c:C(11,'Audit offer landing page','landing',who[1],-14,{st:-1,act:'Build one page for the audit offer.'})},{n:'Pod B',k:1,c:C(12,'Article on CRM clean-up','article',who[2],-12,{st:-1,act:'Write for operations leads.'})},{n:'Pod C',k:1,c:null}],
+out:[{n:'Retargeting ad set',t:'ads',d:-1},{n:'Lost deals report',t:'report',d:-2},{n:'Onboarding emails',t:'email',d:-4}]}};
+const KEY='intake-board-1',old1=new Set(['Update the careers page','Event invitation emails','Monthly channel report','Assign leads by region','Interview with the support lead','Spring ad set','Something for the partner summit','Win-back emails','Form error on mobile','Service page for audits','Which blog posts bring demos?','Client story: retail']);
+let S,H=[],tm;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.pol||!S.lane)S=seed();
+else if(S.v!=2){const a=S,b=seed(),own=c=>c&&c.id>=100&&!old1.has(c.name),mv=c=>({...c,sub:c.sub-a.day,due:c.due==null?null:c.due-a.day});b.id=Math.max(100,a.id||0);b.lane.push(...a.lane.filter(own).map(mv),...a.pods.map(p=>p.c).filter(own).map(mv));b.gate.push(...a.gate.filter(own).map(mv));for(const k of['load','head','tok','full','auto','known'])if(a.pol[k]!=null)b.pol[k]=a.pol[k];S=b}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const toast=t=>{$('toast').firstElementChild.textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)};
+const act=(fn,t)=>{H.push(JSON.stringify(S));if(H.length>60)H.shift();fn();draw();if(t)toast(t)};
+const undo=()=>{if(H.length){S=JSON.parse(H.pop());$('toast').hidden=true;pol();draw()}};
+const dt=n=>{const d=new Date(S.base),s=n<0?-1:1;let k=Math.abs(Math.round(n));while(k){d.setDate(d.getDate()+s);if(d.getDay()%6)k--}return d};
+const fd=n=>dt(n).toLocaleDateString('en-CA',{day:'numeric',month:'short'});
+const iso=n=>{const d=dt(n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const idx=t=>{const d=new Date(S.base);let n=0;while(d<t&&n<3000){d.setDate(d.getDate()+1);if(d<=t&&d.getDay()%6)n++}return n};
+const now=()=>idx(noon()),toDay=v=>{const[y,m,q]=v.split('-').map(Number);return idx(new Date(y,m-1,q,12))};
+let day=0;
+const hrs=c=>T[c.type]?.h||0,podCap=p=>p.k*8*S.pol.load/100,cap=()=>S.pods.reduce((a,p)=>a+podCap(p),0);
+const need=c=>Math.ceil(hrs(c)/(cap()/S.pods.length));
+const score=c=>{let s=day-c.sub+(c.tok?S.pol.head:0);if(c.due!=null)s=Math.max(s,S.pol.full-(c.due-need(c)-day));return s};
+const heat=c=>Math.max(0,Math.min(100,Math.round(score(c)/S.pol.full*100)));
+const sort=()=>S.lane.sort((a,b)=>score(b)-score(a)||a.sub-b.sub||a.id-b.id);
+const left=w=>Math.max(0,S.pol.tok-[...S.lane,...S.gate,...S.pods.map(p=>p.c).filter(Boolean),...S.out].filter(c=>c.tok&&c.who.toLowerCase()==w.trim().toLowerCase()&&day-c.sub<21).length);
+const pill=p=>`<span class="pill ${p>=70?'hot':p>=35?'warm':'cold'}">${p}%</span>`;
+const pull=p=>{sort();const c=S.lane.shift();if(c)p.c={...c,st:day};return c};
+const plan=(c,start,days)=>{let a=0;return T[c.type].s.map(([n,x])=>{const b=a;a+=x;return{n,a:b,b:a,end:start+Math.max(0,Math.ceil(a*days-.001)-1)}})};
+const tok=()=>{const w=$('f-who').value,n=w.trim()?left(w):S.pol.tok;$('f-tokl').textContent=`Urgent token, ${n} left`;$('f-tok').disabled=!n;if(!n)$('f-tok').checked=false};
+const draw=()=>{day=now();const old={};document.querySelectorAll('.strip').forEach(e=>old[e.id]=e.getBoundingClientRect().top);const foc=document.activeElement?.id;sort();const L=S.lane;
+ $('qn').textContent=L.length;$('gn').textContent=S.gate.length;
+ $('lane').innerHTML=L.map(c=>{const p=heat(c);return`<button class="strip" id="s${c.id}" data-open="${c.id}" aria-label="${esc(c.name)}, ${hrs(c)} hours, heat ${p} percent${c.tok?', urgent':''}. Open details"><span><strong>${esc(c.name)}</strong>${c.tok?'<span class="urg">Urgent</span>':''}<span class="m">${T[c.type].n}, ${esc(c.who)}${c.due!=null?`, due ${fd(c.due)}`:''}</span></span><span>${hrs(c)} h</span>${pill(p)}<svg width="13" height="13" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4H2v12h12v-6M8 10l8-8M11 2h5v5"/></svg></button>`}).join('')||'<p class="empty">No ready work.</p>';
+ $('gate').innerHTML=S.gate.map(c=>{const t=c.pick??(c.type!='other'?c.type:guess(c.name+' '+c.act));return`<div class="card"><h3>${esc(c.name)}</h3><p class="m">${esc(c.who)}${c.tok?', urgent':''}. ${esc(c.act)}</p><div class="pick"><select id="g${c.id}" data-pick="${c.id}" aria-label="Work type for ${esc(c.name)}"><option value="">Select a work type</option>${Object.entries(T).map(([k,v])=>`<option value="${k}"${k==t?' selected':''}>${v.n}, ${v.h} h</option>`).join('')}</select><div class="row"><button class="go" id="a${c.id}" data-acc="${c.id}"${t?'':' disabled'}>Accept</button><button id="d${c.id}" data-dec="${c.id}">Decline</button></div></div></div>`}).join('')||'<p class="empty">No cards wait here.</p>';
+ $('pods').innerHTML=S.pods.map((p,i)=>{const c=p.c,k=`${p.k} ${p.k>1?'people':'person'}`;return c?`<div class="card"><p class="m">${p.n}, ${k}</p><button class="link" id="w${i}" data-open="${c.id}">${esc(c.name)}</button><p class="m">${hrs(c)} h, ready about ${fd(Math.max(day,c.st+Math.ceil(hrs(c)/podCap(p))-1))}</p><div class="row"><button id="done${i}" data-done="${i}">Done</button></div></div>`:`<div class="card free"><h3>${p.n} is open</h3><p class="m">${k}</p><button id="pull${i}" data-pull="${i}"${L.length?'':' disabled'}>Pull next card</button></div>`}).join('');
+ $('out').innerHTML=S.out.slice(0,9).map(o=>`<div class="done"><h3>${esc(o.n)}</h3><p class="m">${T[o.t].n}, <span style="white-space:nowrap">${fd(o.d)}</span></p></div>`).join('')+(S.out.length>9?`<p class="m">And ${S.out.length-9} more</p>`:'');
+ tok();save();
+ if(foc&&document.activeElement?.id!=foc)$(foc)?.focus({preventScroll:true});
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&Object.keys(old).length)document.querySelectorAll('.strip').forEach(e=>{const t=e.getBoundingClientRect().top,o=old[e.id];if(o==null)e.animate([{transform:'translateX(24px)',opacity:0},{}],{duration:260,easing:'ease-out'});else if(o!=t)e.animate([{transform:`translateY(${o-t}px)`},{}],{duration:260,easing:'ease-out'})})};
+let cur,json;
+const open=id=>{const c=[...S.lane,...S.pods.map(p=>p.c).filter(Boolean)].find(x=>x.id==id);if(!c)return;cur=c;const i=S.lane.indexOf(c),p=S.pods.find(p=>p.c==c),inq=i>=0;
+ const before=S.lane.slice(0,Math.max(0,i)).reduce((a,x)=>a+hrs(x),0),st=inq?day+Math.floor(before/cap()):c.st,days=Math.max(1,inq?need(c):Math.ceil(hrs(c)/podCap(p))),pl=plan(c,st,days),x=heat(c);
+ json=JSON.stringify({name:c.name,work_type:c.type,requester:c.who,action:c.act,estimate_hours:hrs(c),heat_percent:x,urgent_token:c.tok,due:c.due!=null?iso(c.due):null,pod:p?p.n:null,tasks:pl.map(s=>({name:s.n,hours:Math.round((s.b-s.a)*hrs(c)*10)/10,due:iso(s.end)}))},null,2);
+ $('dlg').innerHTML=`<div class="dh"><h2 id="dt">${esc(c.name)}</h2>${inq?pill(x):''}</div><p>${esc(c.act)}</p><dl><div><dt>Work type</dt><dd>${T[c.type].n}, ${hrs(c)} h</dd></div><div><dt>Requester</dt><dd>${esc(c.who)}</dd></div><div><dt>${inq?'Position':'Pod'}</dt><dd>${inq?`${i+1} of ${S.lane.length}`:p.n}</dd></div><div><dt>Due</dt><dd>${c.due!=null?fd(c.due):'Not fixed'}</dd></div></dl><h3 style="margin-bottom:4px">Work schedule</h3>${pl.map(s=>`<div class="step"><span>${s.n}</span><span><i style="left:${s.a*100}%;width:${(s.b-s.a)*100}%"></i></span><span>${fd(s.end)}</span></div>`).join('')}<div class="acts">${inq?`<button id="dk">${c.tok?'Remove token':'Add token'}</button><button id="dg">Back to gate</button><button id="dx">Decline</button>`:''}<button id="dj">Copy JSON</button><button class="go" id="dc">Close</button></div>`;
+ if(!$('dlg').open)$('dlg').showModal()};
+$('dlg').onclick=e=>{const b=e.target.id,c=cur,D=$('dlg');if(e.target==D||b=='dc')return D.close();
+ const rm=()=>S.lane=S.lane.filter(x=>x.id!=c.id);
+ if(b=='dk'){act(()=>{c.tok=!c.tok});open(c.id)}
+ if(b=='dg'){D.close();act(()=>{rm();S.gate.push({...c,pick:c.type})},'Card moved to the gate')}
+ if(b=='dx'){D.close();act(rm,'Card declined')}
+ if(b=='dj')navigator.clipboard.writeText(json).then(()=>e.target.textContent='Copied',()=>e.target.textContent='Copy failed')};
+$('board').onclick=e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.open)open(+d.open);
+ if(d.pull)act(()=>pull(S.pods[+d.pull]),S.pods[+d.pull].n+' pulled the top card');
+ if(d.done)act(()=>{const p=S.pods[+d.done],c=p.c;S.out.unshift({n:c.name,t:c.type,d:day,who:c.who,tok:c.tok,sub:c.sub});p.c=null;if(S.pol.auto)pull(p)},'Card is done');
+ if(d.acc)act(()=>{const c=S.gate.find(x=>x.id==d.acc);c.type=$('g'+c.id).value;delete c.pick;S.gate=S.gate.filter(x=>x!=c);S.lane.push(c)},'Card accepted');
+ if(d.dec)act(()=>S.gate=S.gate.filter(x=>x.id!=d.dec),'Card declined')};
+$('gate').onchange=e=>{const c=S.gate.find(x=>x.id==e.target.dataset.pick);if(c){c.pick=e.target.value;draw()}};
+$('form').onsubmit=e=>{e.preventDefault();const k=$('f-type').value,n=$('f-name').value.trim(),w=$('f-who').value.trim();if(!n||!w)return;const id=S.id;
+ act(()=>{const c=C(S.id++,n,k,w,day,{act:$('f-act').value.trim(),tok:$('f-tok').checked,due:$('f-due').value?toDay($('f-due').value):null});(k!='other'&&S.pol.known?S.lane:S.gate).push(c)});
+ const at=S.lane.findIndex(c=>c.id==id)+1;toast(at?`Card is number ${at} of ${S.lane.length} in the queue`:'Card is at the gate');
+ for(const i of['f-name','f-act','f-due'])$(i).value='';$('f-tok').checked=false;tok()};
+$('f-who').oninput=tok;$('undo').onclick=undo;
+$('gear').onclick=()=>$('set').showModal();$('set').onclick=e=>{if(e.target==$('set')||e.target.id=='sc')$('set').close()};
+$('f-type').innerHTML=Object.entries(T).map(([k,v])=>`<option value="${k}">${v.n}, ${v.h} h</option>`).join('')+'<option value="other">Something else</option>';
+$('people').innerHTML=who.map(w=>`<option>${w}</option>`).join('');
+$('nums').innerHTML=PN.map(([k,l,a,b])=>`<label class="set" for="p-${k}">${l}<input type="number" id="p-${k}" min="${a}" max="${b}"></label>`).join('');
+const pol=()=>{for(const[k]of PN)$('p-'+k).value=S.pol[k];for(const k of['auto','known'])$('p-'+k).checked=S.pol[k]};
+for(const[k,,a,b]of PN)$('p-'+k).onchange=e=>{const v=Math.min(b,Math.max(a,Number(e.target.value)||a));act(()=>S.pol[k]=v);e.target.value=v};
+for(const k of['auto','known'])$('p-'+k).onchange=e=>act(()=>S.pol[k]=e.target.checked);
+pol();draw();setInterval(()=>{if(now()!=day)draw()},60000);
+}</script></body></html>
