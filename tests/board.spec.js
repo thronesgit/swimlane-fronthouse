@@ -44,13 +44,85 @@ test('left-drag selects; Space or Ctrl with drag moves the canvas', async ({ pag
   await page.keyboard.down('Control'); await sweep(); await page.keyboard.up('Control'); expect(await at()).not.toBe(p1);
 });
 
-test('pod hours: people x 38.5 x 80%, with overload and a pod override', async ({ page }) => {
+test('pod hours: people x 38.5 x 80%, with overload', async ({ page }) => {
   const meter = page.locator('[data-pod="p1"] .shr');
   await expect(meter).toContainText('of 61.6 h'); await expect(meter).toContainText('166%');
   await expect(page.locator('[data-pod="p1"] .cap')).toHaveText('Next week and later');
-  await page.click('[data-pd="p1"]'); await page.fill('#p-u', '100');
-  await expect(page.locator('#p-c')).toHaveText('2 people × 38.5 h × 100% = 77 h available each week');
-  await page.click('#dlg .go'); await expect(meter).toContainText('of 77 h');
+  await page.click('[data-pd="p1"]'); await expect(page.locator('#p-u')).toHaveCount(0);
+  await page.fill('#p-p', 'Al, Bo, al '); await expect(page.locator('#p-c')).toHaveText('2 people × 38.5 h × 80% = 61.6 h available each week');
+  await expect(page.locator('#p-w')).toHaveText('This pod uses the company values.');
+  await page.click('#p-g'); await expect(page.locator('#h-by')).toHaveValue('co');
+});
+
+// a second department with the pod Duo (Al, Bo), and the shared pod Both (Cy)
+async function policyBoard(page) {
+  const press = s => page.locator(s).evaluate(e => e.click()); // the card can be outside the screen
+  await page.click('#newg'); await page.fill('#g-n', 'Second'); await page.click('#dlg .go');
+  await press('[data-np] >> nth=1'); await page.fill('#p-n', 'Duo'); await page.fill('#p-p', 'Al, Bo'); await page.click('#dlg .go');
+  await press('[data-np] >> nth=0'); await page.fill('#p-n', 'Both'); await page.fill('#p-p', 'Cy'); await page.check('[name="p-t"][value="s"]'); await page.click('#dlg .go');
+  const g2 = (await state(page)).groups[1].id;
+  const tab = async () => { await page.click('#gear'); await page.click('[data-cx="hours"]'); };
+  const bar = id => page.locator(`[data-pod="${id}"] .shr`).textContent();
+  const row = n => page.locator('.hr:not(.hh):not(.pp)').filter({ hasText: n }).locator('.av');
+  const save = async () => { await page.click('[data-hx="save"]'); await expect(page.locator('#h-m')).toHaveText('All changes are saved'); };
+  await tab(); return { g2, tab, bar, row, save, press };
+}
+
+test('pod hours policy: nothing changes before Save, and a finer policy starts with the same hours', async ({ page }) => {
+  const { g2, tab, bar, row, save } = await policyBoard(page), all = () => page.locator('.av').allTextContents();
+  const start = await all(), saved = async () => JSON.stringify((await state(page)).cfg), cfg0 = await saved();
+  await expect(page.locator('[data-hx="save"]')).toBeDisabled();
+  await page.selectOption('#h-by', 'dep'); expect(await all()).toEqual(start); await expect(page.locator('#h-w')).toContainText('starts with the values that it uses now');
+  await page.fill(`#h-hpp-${g2}`, '30'); await page.press(`#h-hpp-${g2}`, 'Tab'); await expect(page.locator(`#h-util-${g2}`)).toBeFocused();
+  await expect(row('Duo')).toHaveText('61.6 h 48 h'); expect(await saved()).toBe(cfg0);
+  // the draft stays when a person looks at a different tab or view
+  await page.click('[data-cx="types"]'); await expect(page.locator('[data-cx="hours"]')).toContainText('Not saved');
+  await page.click('nav a >> nth=0'); expect(await bar('p1')).toContain('of 61.6 h'); await tab();
+  await expect(page.locator(`#h-hpp-${g2}`)).toHaveValue('30'); await save(); await expect(row('Duo')).toHaveText('48 h'); await expect(row('Both')).toHaveText('30.8 h');
+  // undo changes drops the draft only
+  await page.fill('#h-util-sh', '100'); await expect(row('Both')).toHaveText('30.8 h 38.5 h'); await page.click('[data-hx="un"]'); await expect(row('Both')).toHaveText('30.8 h');
+  // a wrong number blocks Save
+  await page.fill('#h-util-sh', '900'); await expect(page.locator('#h-m')).toHaveText('Use a number from 1 to 150'); await expect(page.locator('[data-hx="save"]')).toBeDisabled();
+  await page.fill('#h-util-sh', '80'); await expect(page.locator('#h-m')).toHaveText('All changes are saved'); check(await state(page));
+});
+
+test('pod hours policy: a coarser policy warns about the loss, deletes the values, and undo brings them back', async ({ page }) => {
+  const { g2, bar, row, save } = await policyBoard(page), warn = page.locator('#h-w');
+  await page.selectOption('#h-by', 'pod'); await save();
+  await page.selectOption('#h-by', 'dep'); await expect(warn).toHaveText('All values are the same, so you lose nothing.'); await page.click('[data-hx="un"]');
+  await page.fill('#h-util-p1', '100'); await page.fill('#h-util-p2', '50'); await save();
+  await page.selectOption('#h-by', 'dep'); await expect(warn).toContainText('2 pods lose their own values. After you save, each pod uses the values of its department.');
+  await expect(page.locator('#h-m')).toHaveText('2 pods lose their own values'); await expect(row('Pod A').first()).toHaveText('77 h 61.6 h');
+  await save(); let S = await state(page); expect(JSON.stringify(S.groups.map(g => g.cards.map(c => (c.pods || []).map(p => [p.hpp, p.util])))).match(/\d/)).toBeNull();
+  await page.click('#undo'); await expect(page.locator('#h-by')).toHaveValue('pod'); await expect(page.locator('#h-util-p1')).toHaveValue('100');
+  await page.selectOption('#h-by', 'dep'); await page.fill(`#h-hpp-${g2}`, '30'); await save();
+  await page.selectOption('#h-by', 'co'); await expect(warn).toContainText('Second loses its own values. After you save, all pods use the company values.'); await save();
+  // old values do not return
+  await page.selectOption('#h-by', 'dep'); await expect(page.locator(`#h-hpp-${g2}`)).toHaveValue('38.5');
+  S = await state(page); check(S); expect(S.groups.some(g => 'hpp' in g)).toBe(false);
+});
+
+test('personal hours: a contractor with 20 h keeps them with each policy', async ({ page }) => {
+  const { tab, row, save, press } = await policyBoard(page), al = page.locator('[data-hp="al"]');
+  await expect(al).toHaveAttribute('placeholder', '38.5'); await al.fill('20'); await expect(row('Duo')).toHaveText('61.6 h 46.8 h'); await save();
+  for (const by of ['pod', 'dep', 'co']) { await page.selectOption('#h-by', by); await save(); await expect(row('Duo')).toHaveText('46.8 h'); await expect(al).toHaveValue('20'); }
+  await page.click('nav a >> nth=0');
+  const duo = (await state(page)).groups[1].cards.find(c => c.k === 3).pods.find(p => p.name === 'Duo').id;
+  await press(`[data-pd="${duo}"]`); await expect(page.locator('#p-c')).toHaveText('(1 × 20 h + 1 × 38.5 h) × 80% = 46.8 h available each week');
+  // a person who leaves a pod keeps the hours; a person in two pods has a note
+  await page.fill('#p-p', 'Bo, Cy'); await page.click('#dlg .go'); await tab();
+  await expect(page.locator('.pp').filter({ hasText: 'Al' }).filter({ hasText: 'No pod' })).toHaveCount(1); await expect(al).toHaveValue('20');
+  await expect(page.locator('.pp').filter({ hasText: 'Cy' })).toContainText('Hours count in full in each pod');
+  await al.fill(''); await save(); await expect(al).toHaveCount(0); check(await state(page));
+});
+
+for (const own of [false, true]) test(`a version 8 board ${own ? 'with' : 'without'} pod values keeps its hours`, async ({ page }) => {
+  await page.route('**/old', r => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(__dirname, '../archive/v8-frozen-2026-12-15.html.txt'), 'utf8') }));
+  await page.evaluate(() => localStorage.clear()); await page.goto('/old'); await page.waitForSelector('.tk');
+  if (own) { await page.click('[data-pd="p1"]'); await page.fill('#p-h', '50'); await page.click('#dlg .go'); await page.click('[data-pd="p2"]'); await page.fill('#p-u', '90'); await page.click('#dlg .go'); }
+  const bars = () => page.locator('.pod .shr').allTextContents(), old = await bars();
+  await page.goto('/'); await page.waitForSelector('.tk'); expect(await bars()).toEqual(old);
+  const S = await state(page); check(S); expect(S.cfg.by).toBe(own ? 'pod' : 'co');
 });
 
 test('project form: lead time warning, then a card with a workback schedule', async ({ page }) => {
@@ -103,8 +175,14 @@ test('random edits never break the rules', async ({ page }) => {
   }
 });
 
+test('version 9 boards lose only the values that were not active', async ({ page }) => {
+  await page.evaluate(() => { const k = 'intake-board-1', S = JSON.parse(localStorage.getItem(k)), pods = S.groups[0].cards.find(c => c.k === 3).pods; S.v = 9; delete S.people; S.cfg.by = 'dep'; S.cfg.sh = { hpp: 38.5, util: 80 }; Object.assign(S.groups[0], { hpp: 30, util: 100 }); Object.assign(pods[0], { hpp: 10, util: 10 }); localStorage.setItem(k, JSON.stringify(S)); });
+  await page.reload(); await page.waitForSelector('.tk'); await expect(page.locator('[data-pod="p1"] .shr')).toContainText('of 60 h');
+  const S = await state(page); check(S); expect(S.groups[0]).toMatchObject({ hpp: 30, util: 100 }); expect(S.groups[0].cards.find(c => c.k === 3).pods[0].hpp).toBeUndefined();
+});
+
 // The archive files are .html.txt so that they cannot run on the live site and overwrite a board. The test serves them as pages.
-for (const v of [4, 5, 6, 7]) test(`boards saved by version ${v} still open`, async ({ page }) => {
+for (const v of [4, 5, 6, 7, 9]) test(`boards saved by version ${v} still open`, async ({ page }) => {
   await page.route('**/old', r => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(path.join(__dirname, `../archive/v${v}.html.txt`), 'utf8') }));
   await page.evaluate(() => localStorage.clear()); await page.goto('/old'); await page.waitForSelector('[data-fill="a1"]');
   await page.click('[data-fill="a1"]'); await page.fill('#f-name', 'Typed by a person'); await page.fill('#f-who', 'Me'); await page.fill('#f-act', 'x'); await page.click('#dlg .go');

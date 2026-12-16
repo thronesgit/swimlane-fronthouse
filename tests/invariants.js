@@ -4,7 +4,11 @@ const KEY = 'intake-board-1';
 const state = page => page.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY);
 
 function check(S) {
-  assert.equal(S.v, 8, 'state version');
+  assert.equal(S.v, 10, 'state version');
+  assert.ok(['co', 'dep', 'pod'].includes(S.cfg.by) && S.cfg.hpp > 0 && S.cfg.util > 0, 'one policy sets the pod hours');
+  assert.ok(S.people.every(x => x.n && x.h >= 1 && x.h <= 168) && new Set(S.people.map(x => x.n.trim().toLowerCase())).size === S.people.length, 'one entry for each person with personal hours');
+  if (S.cfg.by !== 'dep') assert.ok(!S.cfg.sh && S.groups.every(g => g.hpp == null && g.util == null), 'no hidden department values');
+  if (S.cfg.by !== 'pod') assert.ok([...S.shared, ...S.groups.flatMap(g => g.cards.flatMap(c => c.pods || []))].every(p => p.hpp == null && p.util == null), 'no hidden pod values');
   const all = S.groups.flatMap(g => g.cards.map(c => [g, c]));
   const byId = new Map(all.map(([g, c]) => [c.id, [g, c]]));
   assert.equal(byId.size, all.length, 'card ids are unique');
